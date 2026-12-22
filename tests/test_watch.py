@@ -12,6 +12,7 @@ from desk.erp.client import ErpError
 from desk.erp.server import Faults
 from desk.extract import reader as reading
 from desk.extract.llm import Model
+from desk.policy import Policy
 from desk.synth.render import render
 from desk.synth.scenarios import build_case
 from desk.trace import tracing
@@ -127,3 +128,16 @@ def test_the_api_serves_numbers_and_traces_to_people_who_may_look(tmp_path):
     assert len(http.get(f"/cases/{case_id}/trace", headers=auth).json()) >= 2
     assert http.get("/cases/999/trace", headers=auth).status_code == 404
     assert http.get("/numbers").status_code == 401 == http.get(f"/cases/{case_id}/trace").status_code
+
+
+def test_a_rollout_counts_what_would_have_been_wrongly_approved(tmp_path):
+    bench = Bench(tmp_path, [make("clean", n) for n in range(4)] + [make("price_high", 4)])
+    bench.desk.policy = Policy(auto_up_to=0)
+    ids = [bench.send(c) for c in bench.cases]
+    bench.drain()
+    assert {bench.state(i) for i in ids} == {"in_review"}
+    bench.desk.approve(ids[0], bench.version(ids[0]), "checked by hand", CLERK)  # a clerk may
+    bench.desk.reject(ids[1], bench.version(ids[1]), "never ordered", CLERK)
+    bench.desk.correct(ids[2], bench.version(ids[2]), {"invoice_date": "2026-10-01"}, "misread", CLERK)
+    bench.desk.approve(ids[2], bench.version(ids[2]), "now right", CLERK)
+    assert numbers(bench.store)["held_though_clean"] == {"held": 4, "settled": 3, "would_be_wrong": 2}

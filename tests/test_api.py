@@ -94,3 +94,22 @@ def test_a_new_token_replaces_the_old_one_and_is_not_stored(web):
     new = add_user(web.store, "sam", "auditor")
     assert find_user(web.store, old) is None and find_user(web.store, new).role == "auditor"
     assert new.encode() not in web.store.path.read_bytes()
+
+
+def test_a_long_queue_costs_no_more_connections_than_a_short_one(web, monkeypatch):
+    upload(web)
+    web.drain()
+    opened, connect = [], web.store._connect
+    monkeypatch.setattr(web.store, "_connect", lambda: opened.append(1) or connect())
+
+    def cost():
+        opened.clear()
+        found = web.http.get("/cases", headers=web.auth["clerk"]).json()
+        assert all(c["decision"]["findings"] for c in found)
+        return len(opened), len(found)
+
+    short = cost()
+    for n in range(5):
+        web.send(web.cases[0], copy=str(n).encode())
+    web.drain()
+    assert (short[1], cost()) == (1, (short[0], 6))

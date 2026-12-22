@@ -12,13 +12,11 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-import httpx
-from fastapi.testclient import TestClient
-
 from desk import parse
 from desk.assess import assess
 from desk.domain import Invoice, norm_id
 from desk.erp.client import ErpClient
+from desk.erp.inprocess import client
 from desk.erp.server import create_app
 from desk.evals.recordings import Recorder, save
 from desk.extract.llm import Model, ModelError
@@ -151,8 +149,8 @@ def load_cases(split: str) -> list[dict]:
 def evaluate(split: str, cases: list[dict], make, system: str = SYSTEM, workers: int = 8) -> list[dict]:
     """Scores every case. `make(case, model_name)` gives the model that reads it."""
     folder = Path("data") / split
-    http: httpx.Client = TestClient(create_app(json.loads((folder / "erp.json").read_text(encoding="utf-8"))))
-    erp = ErpClient(http)
+    records = json.loads((folder / "erp.json").read_text(encoding="utf-8"))
+    erp = ErpClient(client(create_app(records)))
 
     def one(case: dict) -> dict:
         return score_case(case, folder, InvoiceReader(lambda name: make(case, name), system), erp)

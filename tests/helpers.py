@@ -4,10 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from fastapi.testclient import TestClient
-
 from desk import parse
 from desk.erp.client import ErpClient
+from desk.erp.inprocess import client
 from desk.erp.server import create_app
 from desk.extract.llm import Reply
 from desk.extract.reader import Reading
@@ -51,7 +50,7 @@ class Bench:
         self.cases, self.clock = cases, Clock()
         self.data = merge_erp(cases)
         self.app = create_app(self.data, faults)
-        self.erp = ErpClient(TestClient(self.app), attempts=2, sleep=lambda s: None, clock=self.clock)
+        self.erp = ErpClient(client(self.app), attempts=2, sleep=lambda s: None, clock=self.clock)
         self.store = Store(folder / "desk.db", self.clock)
         self.desk = Desk(self.store, folder / "files", self.erp)
         answers = folder / "answers.json"

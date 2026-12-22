@@ -10,6 +10,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from desk.extract.llm import Reply
+from desk.trace import span
 
 
 class Outdated(Exception):
@@ -42,7 +43,11 @@ class Player:
         kept = self.answers.get((self.case["id"], self.name))
         if kept is None or kept["invoice"] != invoice_mark(self.case):
             raise Outdated(f"no answer of {self.name} for this version of {self.case['id']}")
-        return Reply(**{k: v for k, v in kept.items() if k not in ("case", "invoice")})
+        reply = Reply(**{k: v for k, v in kept.items() if k not in ("case", "invoice")})
+        with span("model", self.name) as call:
+            call.attempts, call.seconds = 1, reply.seconds
+            call.input_tokens, call.output_tokens = reply.input_tokens, reply.output_tokens
+        return reply
 
 
 def save(path: Path, fingerprint: str, kept: list[dict]) -> None:

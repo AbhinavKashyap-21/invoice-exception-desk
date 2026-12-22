@@ -9,7 +9,7 @@ const TITLES = {
   PO_NOT_FOUND: "Unknown purchase order", PO_CLOSED: "Purchase order is closed",
   PO_VENDOR_MISMATCH: "Order belongs to another vendor", CURRENCY_MISMATCH: "Wrong currency",
   LINE_NOT_ON_PO: "Not on the order", PRICE_VARIANCE: "Price above the order",
-  QTY_OVER_RECEIVED: "Billed for more than arrived", OVER_LIMIT: "Large invoice",
+  QTY_OVER_RECEIVED: "Billed for more than arrived", OVER_LIMIT: "Large invoice", APPROVAL_OFF: "Approval by a person is on",
 };
 const QUEUES = [
   ["in_review", "To review"], ["failed", "Not readable"], ["post_failed", "Not posted"],
@@ -21,9 +21,10 @@ const FIELDS = [
   ["currency", "Currency"], ["subtotal", "Subtotal"], ["tax", "Tax"], ["total", "Total"],
 ];
 const COLUMNS = [["description", "Item"], ["quantity", "Qty"], ["unit_price", "Price"], ["amount", "Amount"]];
-const RANK = { critical: 0, high: 1, medium: 2 };
+const RANK = { critical: 0, high: 1, medium: 2, low: 3 };
 
 const $ = (id) => document.getElementById(id);
+const DEMO = "demo" in document.body.dataset; // no accounts: a visitor plays each role in a copy of their own
 let token = sessionStorage.getItem("token");
 let me = null, state = "in_review", cases = [], open = null, edited = null, zoom = 100, opening = 0;
 
@@ -49,7 +50,7 @@ async function call(path, options = {}) {
   } catch {
     throw new Refused(0, "The desk cannot be reached. Check your connection.");
   }
-  if (answer.status === 401) signOut("Sign in again. The token was not accepted.");
+  if (answer.status === 401) signOut(DEMO ? "Your copy has ended. Open a new one." : "Sign in again. The token was not accepted.");
   if (!answer.ok) {
     const body = await answer.json().catch(() => ({}));
     const detail = Array.isArray(body.detail) ? body.detail.map((d) => d.msg).join("; ") : body.detail;
@@ -80,10 +81,44 @@ function signOut(problem = "") {
   sessionStorage.removeItem("token");
   token = me = open = edited = null;
   $("desk").hidden = true;
-  $("login").hidden = false;
-  $("login-problem").textContent = problem;
+  $("login").hidden = DEMO;
+  $("welcome").hidden = !DEMO;
+  $(DEMO ? "welcome-problem" : "login-problem").textContent = problem;
   $("side").replaceChildren(); $("paper").replaceChildren(); $("queue").replaceChildren();
-  $("token").focus();
+  if (!DEMO) $("token").focus();
+}
+
+async function begin() {
+  $("begin").disabled = true;
+  try {
+    const people = await post("/demo", {});
+    sessionStorage.setItem("people", JSON.stringify(people));
+    await become("clerk");
+  } catch (e) {
+    $("welcome-problem").textContent = e.message;
+  } finally {
+    $("begin").disabled = false;
+  }
+}
+
+async function become(role) {
+  token = JSON.parse(sessionStorage.getItem("people"))[role];
+  sessionStorage.setItem("token", token);
+  const at = open?.id;
+  me = await get("/me");
+  drawRoles();
+  $("welcome").hidden = true;
+  $("desk").hidden = false;
+  await load(!at);
+  if (at) await show(at); // the same case, seen by someone else
+}
+
+function drawRoles() {
+  $("who").hidden = DEMO;
+  $("roles").hidden = !DEMO;
+  if (DEMO) $("roles").replaceChildren(...["clerk", "manager", "auditor"].map((role) => el("button", {
+    "aria-pressed": String(role === me.role), onclick: () => { if (leaveEdits()) guarded(become)(role); },
+  }, sentence(role))));
 }
 
 async function start() {
@@ -91,8 +126,9 @@ async function start() {
   if (link) { token = link; sessionStorage.setItem("token", link); history.replaceState(null, "", "/"); }
   if (!token) return signOut();
   try { me = await get("/me"); } catch (e) { if (e.status !== 401) signOut(e.message); return; }
-  $("login").hidden = true;
+  $("login").hidden = $("welcome").hidden = true;
   $("desk").hidden = false;
+  drawRoles();
   $("who").textContent = `${me.name}, ${me.role}`;
   await load(true);
 }
@@ -377,6 +413,8 @@ $("login").addEventListener("submit", (event) => {
   sessionStorage.setItem("token", token);
   start();
 });
+$("begin").addEventListener("click", begin);
+if (DEMO) $("leave").textContent = "Start over";
 $("leave").addEventListener("click", () => { if (!open || leaveEdits()) signOut(); });
 window.addEventListener("beforeunload", (event) => { if (open && isEdited()) event.preventDefault(); });
 setInterval(() => { if (me && !document.hidden) guarded(load)(!open); }, 15000); // new cases appear by themselves

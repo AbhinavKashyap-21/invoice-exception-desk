@@ -1,0 +1,12 @@
+# One way to host the demo: Render, free plan. It needs no secret, no database and no disk.
+services:
+  - type: web
+    name: invoice-exception-desk
+    runtime: python
+    plan: free
+    buildCommand: pip install . && python -m desk demo --build
+    startCommand: python -m desk demo --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5

@@ -25,6 +25,19 @@ input, textarea { border: 1px solid var(--line); border-radius: 5px; padding: 5p
 #login h1 { font-size: 22px; }
 #login-problem { color: var(--critical); }
 
+#welcome { max-width: 620px; margin: 10vh auto; padding: 0 24px 40px; }
+#welcome h1 { font-size: 32px; margin-bottom: 12px; }
+#welcome h2 { margin-top: 36px; }
+#welcome .lead { font-size: 18px; line-height: 1.5; margin-bottom: 22px; }
+#welcome ol { padding-left: 20px; font-size: 15px; }
+#welcome li { margin-bottom: 8px; }
+#welcome button { font-size: 16px; padding: 10px 22px; }
+#welcome .small { color: var(--soft); margin-top: 24px; }
+#welcome-problem { color: var(--critical); margin-top: 10px; }
+#roles { display: flex; gap: 2px; background: var(--ground); padding: 3px; border-radius: 8px; }
+#roles button { border-color: transparent; background: none; padding: 4px 12px; color: var(--soft); }
+#roles button[aria-pressed=true] { background: var(--sheet); border-color: var(--line); color: var(--ink); font-weight: 600; }
+
 #desk { height: 100vh; display: flex; flex-direction: column; }
 header { display: flex; align-items: center; gap: 20px; padding: 0 16px; background: var(--sheet); border-bottom: 1px solid var(--line); min-height: 50px; }
 header h1 { font-size: 16px; }

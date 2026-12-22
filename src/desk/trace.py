@@ -36,7 +36,7 @@ def span(kind: str, name: str) -> Iterator[Span]:
         one.problem = type(error).__name__
         raise
     finally:
-        one.seconds = round(time.monotonic() - start, 3)
+        one.seconds = one.seconds or round(time.monotonic() - start, 3)  # a recorded call brings its own
         kept = _open.get()
         if kept is not None:
             kept.append(one)

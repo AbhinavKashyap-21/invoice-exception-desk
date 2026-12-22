@@ -49,6 +49,22 @@ def _approved_by_rules(store: Store, start: float, end: float) -> tuple[int, int
     return found.get("approve", 0), sum(found.values())
 
 
+def _held(store: Store, since: float) -> dict[str, int]:
+    """During a rollout: invoices held only because automatic approval is off, how many of those a person has
+    settled, and how many of the settled were corrected or rejected. The last would have been mistakes."""
+    [found] = store.rows(
+        "WITH first AS (SELECT MIN(id) AS id, case_id FROM decisions GROUP BY case_id HAVING MIN(at) > ?),"
+        " held AS (SELECT case_id FROM first JOIN findings ON decision_id = first.id"
+        "  GROUP BY case_id HAVING GROUP_CONCAT(DISTINCT code) = 'APPROVAL_OFF')"
+        " SELECT COUNT(*) AS held, COALESCE(SUM(state NOT IN ('in_review')), 0) AS settled,"
+        " COALESCE(SUM(state != 'in_review' AND (state = 'rejected'"
+        "  OR EXISTS (SELECT 1 FROM corrections c WHERE c.case_id = cases.id))), 0) AS would_be_wrong"
+        " FROM cases WHERE id IN (SELECT case_id FROM held)",
+        since,
+    )
+    return found
+
+
 def _postings(store: Store, start: float) -> Counter:
     rows = store.rows(
         "SELECT action, COUNT(*) AS n FROM audit_events WHERE at > ?"
@@ -116,6 +132,7 @@ def numbers(store: Store, days: float = 30, prices: dict[str, list[float]] | Non
         "decided": decided,
         "approved_by_rules": _share(approved, decided),
         "codes": {r["code"]: r["n"] for r in codes},
+        "held_though_clean": _held(store, since),
         "people": dict(Counter(e["action"] for e in events)),
         "overridden_codes": dict(overrode.most_common()),
         "corrected_fields": {r["field"]: r["n"] for r in fields},

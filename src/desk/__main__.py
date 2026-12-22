@@ -17,8 +17,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="desk", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("worker", help="read, decide and post until stopped")
-    demo = commands.add_parser("demo", help="try the whole desk on made-up invoices")
+    demo = commands.add_parser("demo", help="the desk for visitors, on made-up invoices")
+    demo.add_argument("--host", default="127.0.0.1")
     demo.add_argument("--port", type=int, default=8000)
+    demo.add_argument("--build", action="store_true", help="only prepare the invoices, again if need be")
     send = commands.add_parser("send", help="open a case for each PDF")
     send.add_argument("files", type=Path, nargs="+")
     user = commands.add_parser("add-user", help="create a person, or replace their role and token")
@@ -41,9 +43,9 @@ def main() -> None:
         print("Token, shown only once:", add_user(make_store(), args.name, args.role))
         return
     if args.command == "demo":
-        from desk.demo import run
+        from desk.demo import build, run
 
-        return run(args.port)
+        return build(Path("data/demo")) if args.build else run(args.host, args.port)
     if args.command == "send":
         desk = make_desk()
         for path in args.files:

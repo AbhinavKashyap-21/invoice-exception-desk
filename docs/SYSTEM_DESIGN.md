@@ -5,9 +5,9 @@ same commit. Terms in *italics* on first use are explained in the [glossary](#17
 
 | | |
 |---|---|
-| Status | Phases 1 to 5 are built; results are in the [README](../README.md). Phase 6 is specified to the level needed to start it. |
+| Status | All phases are built; results are in the [README](../README.md). The demo is ready to host but not online yet. |
 | Data | All vendors, orders and invoices are synthetic. No real company's data is used. |
-| Last changed | 2026-12-22 |
+| Last changed | 2026-12-23 |
 
 ## 1. The problem
 
@@ -124,7 +124,7 @@ component that has no power to approve.
 | `workflow` | States, queue, outbox, worker, roles, audit log | 3 |
 | `api` | The desk over HTTP | 3 |
 | `web` | The review desk: plain HTML, CSS and JavaScript, served by the API | 4 |
-| `demo` | All of it in one process, on made-up invoices | 4 |
+| `demo` | The desk for visitors: no account, no model, a private copy each | 6 |
 | `trace`, `workflow/metrics` | A record of each model and ERP call; numbers and alerts | 5 |
 | `evals/gate`, `evals/recordings` | Fails a change that makes the reader worse | 5 |
 | `load` | Load test of everything but the models | 5 |
@@ -246,6 +246,7 @@ Every rule runs every time, so the clerk sees all problems at once, not one per 
 | `PRICE_VARIANCE` | Unit price more than 2% above the PO | medium |
 | `QTY_OVER_RECEIVED` | Billed so far plus this invoice exceeds goods received | high |
 | `OVER_LIMIT` | Total above 10,000 in the invoice's currency | medium |
+| `APPROVAL_OFF` | Total above `DESK_AUTO_UP_TO`, when that is set. 0 sends everything to people. Used for the [rollout](ROLLOUT.md) and as the off switch. | low |
 
 `approve` means no code was raised. Anything else is `review`. The system **never rejects by itself**; it only
 declines to approve. Thresholds live in one `Policy` object with a version that is stored with each decision.
@@ -372,6 +373,18 @@ a crash between them cannot lose a posting.
 | Stolen token | Sent in a header, kept only until the tab closes, replaced by `add-user`. Expiry and single sign-on are not built. |
 | Secrets | Environment only, never in Git or logs. Bank accounts are masked in logs. |
 
+### The public demo
+
+Anyone can open it, so it is built to have nothing worth taking and little worth breaking.
+
+- It holds made-up invoices, recorded model answers and no key. It cannot reach a model or a real ERP.
+- It takes no files, so nobody can send a real invoice by mistake.
+- Each visitor gets a copy of the database and a token for each role in it. Visitors cannot see each other's work.
+- Copies end after two hours or when 40 newer ones exist. Starts are limited to 30 a minute for everyone together, so one
+  person could keep others out for a while. That is accepted for a demo.
+
+40 copies used 125 MB of memory in a test.
+
 ## 11. Evaluation
 
 **Labels are set before the invoice exists.** The generator picks a scenario ("price 8% over the PO"), builds the
@@ -464,7 +477,8 @@ Each phase ends with a test that can fail. The next phase starts when it passes,
 | **5. Hardening** | Traces, cost, load test, injection set, evaluation gate in CI | A worse prompt fails CI |
 | **6. Release** | Public demo, discovery memo, rollout plan, runbook, ROI sheet | The link works logged out; a stranger can rebuild from the README |
 
-Phase 6 publishes something, so it needs the owner's go-ahead.
+Phase 6 publishes something, so putting it online needs the owner's go-ahead. Written for a customer: the
+[discovery memo](DISCOVERY.md), [rollout plan](ROLLOUT.md), [runbook](RUNBOOK.md) and [ROI sheet](roi.xlsx).
 
 ## 16. Risks
 

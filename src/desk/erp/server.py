@@ -35,7 +35,7 @@ def create_app(data: dict, faults: Faults | None = None) -> FastAPI:
     orders = {norm_id(o["number"]): o for o in data["orders"]}
     posted: list[dict] = data["posted"]
     replies: dict[str, tuple[dict, dict]] = {}  # idempotency key -> request, first reply
-    app.state.posted = posted
+    app.state.posted, app.state.data = posted, data
 
     @app.middleware("http")
     async def misbehave(request: Request, call_next):

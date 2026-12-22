@@ -25,15 +25,17 @@ SEVERITY = {
     "PRICE_VARIANCE": "medium",
     "QTY_OVER_RECEIVED": "high",
     "OVER_LIMIT": "medium",
+    "APPROVAL_OFF": "low",
 }
 
 
 @dataclass(frozen=True)
 class Policy:
-    version: str = "2026-12-22.3"
+    version: str = "2026-12-23.1"
     price_tolerance: Decimal = Decimal("0.02")
     rounding: Decimal = Decimal("0.02")
     auto_limit: Decimal = Decimal("10000")
+    auto_up_to: Decimal | None = None  # for a rollout: people approve above this, and 0 means everything
     needs_bank_account: bool = True  # turn off for a customer whose vendors do not print one
 
 
@@ -55,6 +57,8 @@ def decide(invoice: Invoice, match: Match, policy: Policy | None = None) -> Deci
             f"Total {invoice.total} is above the automatic limit of {policy.auto_limit}.",
             "total",
         )
+    if policy.auto_up_to is not None and (invoice.total is None or invoice.total > policy.auto_up_to):
+        flag("APPROVAL_OFF", f"Automatic approval is on only up to {policy.auto_up_to}.")
     return Decision("review" if found else "approve", tuple(found), policy.version)
 
 

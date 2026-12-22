@@ -70,11 +70,18 @@ def create_app(desk: Desk) -> FastAPI:
         return case
 
     def show(case: dict) -> dict:
+        return shown([case])[0]
+
+    def shown(cases: list[dict]) -> list[dict]:
+        decisions = store.latest_decisions([c["id"] for c in cases])
+        return [_public(c, decisions.get(c["id"])) for c in cases]
+
+    def _public(case: dict, decision: dict | None) -> dict:
         kept = ("id", "state", "version", "received_at", "updated_at", "route", "problem", "erp_id")
         return {k: case[k] for k in kept} | {
             "invoice": json.loads(case["invoice"] or "null"),
             "doubts": json.loads(case["doubts"]),
-            "decision": store.latest_decision(case["id"]),
+            "decision": decision,
         }
 
     @app.get("/health")
@@ -106,7 +113,7 @@ def create_app(desk: Desk) -> FastAPI:
         if state not in MOVES:
             raise ValueError(f"no such state: {state}")
         sql = "SELECT * FROM cases WHERE state = ? AND id > ? ORDER BY id LIMIT ?"
-        return [show(c) for c in store.rows(sql, state, after, limit)]
+        return shown(store.rows(sql, state, after, limit))
 
     @app.get("/cases/{case_id}")
     def case(case_id: int, user: Annotated[User, may("view")]) -> dict:

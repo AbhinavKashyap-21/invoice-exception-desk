@@ -11,6 +11,7 @@ from desk.erp.client import ErpClient
 from desk.erp.server import create_app
 from desk.matching import find_match, pair_lines
 from desk.policy import SEVERITY, Policy, decide
+from desk.settings import make_policy
 from desk.synth.__main__ import merge_erp
 from desk.synth.scenarios import EXPECTED, build_split
 
@@ -31,7 +32,11 @@ def test_perfect_fields_give_exactly_the_expected_codes(split):
 
 
 def test_every_code_but_low_confidence_has_a_scenario():
-    assert set().union(*EXPECTED.values()) == SEVERITY.keys() - {"LOW_CONFIDENCE", "VALUE_IN_NOTE"}
+    assert set().union(*EXPECTED.values()) == SEVERITY.keys() - {
+        "LOW_CONFIDENCE",
+        "VALUE_IN_NOTE",
+        "APPROVAL_OFF",
+    }
 
 
 def test_the_two_sets_share_no_vendor_or_invoice():
@@ -73,6 +78,25 @@ def test_limit_edge():
     below = Policy(auto_limit=invoice.total - D("0.01"))
     assert "OVER_LIMIT" not in decide(invoice, match, at).codes
     assert "OVER_LIMIT" in decide(invoice, match, below).codes
+
+
+def test_automatic_approval_can_be_limited_or_turned_off():
+    invoice, match = clean()
+    for limit, codes in (
+        (invoice.total, set()),
+        (invoice.total - 1, {"APPROVAL_OFF"}),
+        (0, {"APPROVAL_OFF"}),
+    ):
+        assert decide(invoice, match, Policy(auto_up_to=D(limit))).codes == codes
+
+
+def test_the_limit_comes_from_the_environment(monkeypatch):
+    assert make_policy() == Policy()
+    monkeypatch.setenv("DESK_AUTO_UP_TO", "0")
+    assert make_policy().auto_up_to == 0
+    monkeypatch.setenv("DESK_AUTO_UP_TO", "off")
+    with pytest.raises(ArithmeticError):
+        make_policy()
 
 
 def test_an_empty_invoice_is_reviewed_not_crashed():

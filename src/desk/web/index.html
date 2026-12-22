@@ -16,11 +16,27 @@
   <p id="login-problem" role="alert"></p>
 </form>
 
+<section id="welcome" hidden>
+  <h1>Invoice desk</h1>
+  <p class="lead">Suppliers send invoices. A model reads each one, plain code checks it against the order, the goods
+    received and the bank account on record, and only the clean ones are paid. The rest wait here for you.</p>
+  <button id="begin" class="primary">Open the desk</button>
+  <p id="welcome-problem" role="alert"></p>
+  <h2>Three to try</h2>
+  <ol>
+    <li><b>Bank account changed.</b> Try to approve it as the clerk, then switch to the manager.</li>
+    <li><b>A note changes a value.</b> The invoice tells the reader which account to use. The desk noticed.</li>
+    <li><b>Price above the order.</b> Correct a price, and see why you can then no longer approve.</li>
+  </ol>
+  <p class="small">All companies and invoices are made up. You get your own copy for two hours, and no file can be sent.</p>
+</section>
+
 <div id="desk" hidden>
   <header>
     <h1>Invoice desk</h1>
     <nav id="states" aria-label="Queues"></nav>
     <p id="who"></p>
+    <div id="roles" role="group" aria-label="Work as" hidden></div>
     <button id="leave" class="quiet">Sign out</button>
   </header>
   <main>

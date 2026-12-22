@@ -3,13 +3,26 @@
 Reads supplier invoices, checks them against the ERP, approves the clean ones and sends the rest to a person with
 the reason. A language model reads the page; plain, tested code makes the decision.
 
-![The review desk: the invoice page with the changed bank account highlighted, beside the account on record](docs/review-desk.jpg)
+![The review desk: a note on the invoice tells the reader to use another bank account, and the desk stops it](docs/review-desk.jpg)
 
 Start with the [system design](docs/SYSTEM_DESIGN.md). It covers the architecture, the rejected options, the phases and
 a glossary of the technical terms.
 
-**Status:** phases 1 to 5 of 6 are built: reading, rules, a crash-safe workflow, an HTTP API with roles, the review desk,
-and hardening (attacks, a merge gate, traces, alerts, a load test). It is not deployed. All data is synthetic.
+Written for a customer: [discovery memo](docs/DISCOVERY.md), [rollout plan](docs/ROLLOUT.md),
+[runbook](docs/RUNBOOK.md) and [ROI sheet](docs/roi.xlsx).
+
+## Try it in two minutes
+
+No account and no model needed: the demo uses recorded model answers. Python 3.11 or newer.
+
+    pip install .
+    python -m desk demo                   # then open http://127.0.0.1:8000
+
+The first start prepares 55 invoices, which takes a minute or two. You get your own copy and can switch between clerk,
+manager and auditor.
+
+**Status:** built: reading, rules, a crash-safe workflow, an HTTP API with roles, the review desk, attacks and defences, a
+merge gate, traces, alerts and a load test. The demo is not online yet. All data is synthetic.
 
 ## Results, 2026-12-22
 
@@ -70,12 +83,10 @@ and four finish 452, on one laptop. The design needs 1 a minute.
 ## Run it
 
     pip install -e ".[dev]"
-    python -m desk.synth                  # writes the labelled invoices to data/
     pytest -q                             # no model or network needed
-    python -m desk.evals --split dev      # needs the Databricks CLI, logged in
-    python -m desk demo                   # the whole desk; prints a sign-in link for each role
-
-The demo reads 51 invoices with the models the first time, and from `data/cache` after that.
+    python -m desk.synth                  # writes the labelled invoices to data/
+    python -m desk.evals.gate             # scores the recorded answers
+    python -m desk.evals --split dev      # asks the models; needs the Databricks CLI, logged in
 
 To run the parts separately, start each of these in its own terminal:
 
@@ -87,6 +98,9 @@ To run the parts separately, start each of these in its own terminal:
     python -m desk check                                      # alerts; ends with 1 if there are any
 
 Files go to `data/desk`, or to `DESK_HOME`. `ERP_URL` and `ERP_TOKEN` point it at another ERP.
+`DESK_AUTO_UP_TO=0` sends every invoice to a person.
+
+[render.yaml](render.yaml) hosts the demo on Render. It needs no secret, database or disk.
 
 ## Where things are
 
@@ -94,7 +108,7 @@ Files go to `data/desk`, or to `DESK_HOME`. `ERP_URL` and `ERP_TOKEN` point it a
 |---|---|
 | `src/desk/extract` | Text or scan routing, model calls, grounding, comparing two readers |
 | `src/desk/assess.py` | Settles disputes with evidence |
-| `src/desk/matching.py`, `policy.py` | Finds the ERP records; the 18 rules |
+| `src/desk/matching.py`, `policy.py` | Finds the ERP records; the 19 rules |
 | `src/desk/erp` | Mock ERP with faults, and a client that never posts twice |
 | `src/desk/workflow` | Database, states, worker, outbox, roles, audit log |
 | `src/desk/api.py`, `web` | The HTTP API and the review desk |

@@ -123,15 +123,30 @@ class Store:
         return found[0] if found else None
 
     def latest_decision(self, case_id: int) -> dict | None:
-        found = self.rows("SELECT * FROM decisions WHERE case_id = ? ORDER BY id DESC LIMIT 1", case_id)
-        if not found:
-            return None
-        findings = self.rows(
-            'SELECT code, severity, message, place AS "where" FROM findings'
-            " WHERE decision_id = ? ORDER BY id",
-            found[0]["id"],
-        )
-        return found[0] | {"settled": json.loads(found[0]["settled"]), "findings": findings}
+        return self.latest_decisions([case_id]).get(case_id)
+
+    def latest_decisions(self, case_ids: list[int]) -> dict[int, dict]:
+        """The newest decision of each case with its findings. Two queries, however many cases there are."""
+        wanted = json.dumps(case_ids)
+        conn = self._connect()
+        try:
+            conn.execute("BEGIN")
+            rows = conn.execute(
+                "SELECT * FROM decisions WHERE id IN (SELECT MAX(id) FROM decisions"
+                " WHERE case_id IN (SELECT value FROM json_each(?)) GROUP BY case_id)",
+                (wanted,),
+            ).fetchall()
+            out = {r["id"]: dict(r) | {"settled": json.loads(r["settled"]), "findings": []} for r in rows}
+            findings = conn.execute(
+                'SELECT decision_id, code, severity, message, place AS "where" FROM findings'
+                " WHERE decision_id IN (SELECT value FROM json_each(?)) ORDER BY id",
+                (json.dumps(list(out)),),
+            )
+            for r in findings:
+                out[r["decision_id"]]["findings"].append({k: r[k] for k in r.keys() if k != "decision_id"})
+        finally:
+            conn.close()
+        return {d["case_id"]: d for d in out.values()}
 
     # Changes. Each takes the open transaction, so that several can commit together.
 
