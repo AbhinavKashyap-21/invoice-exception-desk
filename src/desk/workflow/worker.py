@@ -12,7 +12,8 @@ from collections.abc import Callable
 
 from desk import parse
 from desk.erp.client import ErpError, ErpRefused
-from desk.extract.reader import PROMPT_VERSION, UnreadableDocument
+from desk.extract.pages import prepare
+from desk.extract.reader import MAX_PAGES, PROMPT_VERSION, UnreadableDocument
 from desk.workflow.service import CannotApprove, Desk
 from desk.workflow.store import Conflict
 
@@ -58,6 +59,7 @@ class Worker:
         return True
 
     def _read(self, case: dict) -> None:
+        self._picture(case)
         try:
             reading = self.reader.read(self.desk.file(case))
         except UnreadableDocument as error:
@@ -97,6 +99,13 @@ class Worker:
                 doubts=json.dumps(reading.invoice.doubts),
             )
         self.checkpoint("read_saved")
+
+    def _picture(self, case: dict) -> None:
+        """Page images for the review screen. Without them the person can still open the file itself."""
+        try:
+            prepare(self.desk.file(case), self.desk.page_folder(case), MAX_PAGES)
+        except Exception as error:
+            log.warning("case %s has no page images: %s", case["id"], error)
 
     def _fail(self, case: dict, problem: str) -> None:
         with self.store.write() as conn:

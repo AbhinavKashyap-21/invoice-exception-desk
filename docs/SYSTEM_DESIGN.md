@@ -5,7 +5,7 @@ same commit. Terms in *italics* on first use are explained in the [glossary](#17
 
 | | |
 |---|---|
-| Status | Phases 1 to 3 are built; results are in the [README](../README.md). Phases 4 to 6 are specified to the level needed to start them. |
+| Status | Phases 1 to 4 are built; results are in the [README](../README.md). Phases 5 and 6 are specified to the level needed to start them. |
 | Data | All vendors, orders and invoices are synthetic. No real company's data is used. |
 | Last changed | 2026-12-22 |
 
@@ -119,7 +119,8 @@ component that has no power to approve.
 | `evals` | Scores extraction and decisions against labels | 2 |
 | `workflow` | States, queue, outbox, worker, roles, audit log | 3 |
 | `api` | The desk over HTTP | 3 |
-| `ui` | The review desk | 4 |
+| `web` | The review desk: plain HTML, CSS and JavaScript, served by the API | 4 |
+| `demo` | All of it in one process, on made-up invoices | 4 |
 
 ## 4. Reading a document
 
@@ -262,6 +263,7 @@ stateDiagram-v2
     approved --> post_failed: retries exhausted
     post_failed --> approved: operator retries
     failed --> in_review: typed in by hand
+    failed --> rejected: not an invoice
     posted --> [*]
     rejected --> [*]
 ```
@@ -288,8 +290,26 @@ and any worker repeats that step from the last save.
 | Read the audit log | | | yes | |
 
 - Whoever corrected the vendor, bank account, currency, an amount or a line cannot approve that case.
-- The rules run again at the moment of approval. A new problem stops it and is shown first.
+- The rules run again at the moment of approval. A new problem, or a known one with new figures, stops it and is
+  shown first.
 - Nobody can approve an invoice number that is already posted, or a case with no single vendor or no order.
+
+### The review desk
+
+The person sees the page, the values read from it, and the ERP's side of each value, so no other tool is needed.
+
+| Question | Where the answer is |
+|---|---|
+| Why is this here? | Reasons in plain words, worst first |
+| Where on the page? | Each reason and field highlights its place, on digital invoices |
+| What was agreed? | Ordered price, quantity received and already billed, under each line; bank account on record |
+| What did the models see? | Both readings, where two readers disagreed |
+| Can I approve it? | If not, the reason is above the button |
+
+**Scans have no highlights.** They carry no text positions, and asking a model for coordinates would add a guess to a
+screen meant for checking guesses. An OCR engine would solve this; it is not built.
+
+A value that cannot be found on the page gets no highlight, rather than a wrong one.
 
 ## 9. Talking to the ERP safely
 
@@ -315,7 +335,9 @@ a crash between them cannot lose a posting.
 | One person creates and approves | *Separation of duties*: whoever corrected a bank or amount field cannot approve it |
 | Too much access | *RBAC*: clerk, manager, auditor, admin. ERP key can read and post invoices, not edit vendors. |
 | Edited history | Audit log is append-only and *hash-chained*, so a change is detectable. Events cut off the end show only against a copy of the newest hash kept elsewhere; storing that copy is not built. |
-| Hostile PDF | Size and page limits; opened in the worker, never run |
+| Hostile PDF | Size and page limits. Only the worker opens it; the API serves images the worker made. |
+| Script hidden in an invoice value | The screen sets values as text only, and a content security policy blocks any script but its own |
+| Stolen token | Sent in a header, kept only until the tab closes, replaced by `add-user`. Expiry and single sign-on are not built. |
 | Secrets | Environment only, never in Git or logs. Bank accounts are masked in logs. |
 
 ## 11. Evaluation

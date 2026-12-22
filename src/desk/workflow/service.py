@@ -12,7 +12,8 @@ from pathlib import Path
 from desk import parse
 from desk.assess import Assessment, assess
 from desk.domain import PostedInvoice, norm_id, norm_invoice_number
-from desk.erp.client import ErpClient, posting
+from desk.erp.client import ErpClient, ErpError, posting
+from desk.extract.pages import places, sheets
 from desk.extract.reader import HEADER, Reading
 from desk.matching import Erp
 from desk.policy import Policy
@@ -79,6 +80,9 @@ class Desk:
 
     def file(self, case: dict) -> Path:
         return self.files / f"{case['sha256']}.pdf"
+
+    def page_folder(self, case: dict) -> Path:
+        return self.files / case["sha256"]
 
     def ingest(self, content: bytes, actor: str) -> tuple[int, bool]:
         """Saves the file, then opens a case. Returns the case id and whether it is new."""
@@ -197,44 +201,88 @@ class Desk:
 
     def approve(self, case_id: int, version: int, reason: str, user: User) -> None:
         case = self._open(case_id, version, "in_review")
-        self._separate(case_id, user)
-        shown = {f["code"] for f in self.store.latest_decision(case_id)["findings"]}
+        shown = {f["message"] for f in self.store.latest_decision(case_id)["findings"]}
         while True:
             mark, seen = self.look(case)  # the ERP may have changed since the case was queued
-            codes = seen.decision.codes
-            if codes - shown:
+            new = [f for f in seen.decision.findings if f.message not in shown]
+            if new:
+                codes = sorted({f.code for f in new})
                 with self.store.write() as conn:
                     self.store.save_decision(
                         conn, case_id, seen.decision, "rules", seen.settled, "checked again"
                     )
-                    detail = {"new_codes": sorted(codes - shown)}
-                    self.store.move(conn, case, "in_review", "rules", "checked_again", detail)
-                raise Conflict(f"new problems were found: {', '.join(sorted(codes - shown))}")
+                    self.store.move(conn, case, "in_review", "rules", "checked_again", {"new_codes": codes})
+                raise Conflict(f"new problems were found: {', '.join(codes)}")
             blocked = blockers(seen)
             if blocked:
                 raise CannotApprove("; ".join(blocked))
-            if codes & NEEDS_MANAGER and user.role != "manager":
-                raise NotAllowed(f"a manager must approve: {', '.join(sorted(codes & NEEDS_MANAGER))}")
+            refused = self.refusals(case_id, seen, user)
+            if refused:
+                raise NotAllowed("; ".join(refused))
             with self.store.write() as conn:
                 if self.store.outbox_mark(conn) != mark:
                     continue
                 decision = replace(seen.decision, outcome="approve")
                 self.store.save_decision(conn, case_id, decision, user.name, seen.settled, reason)
                 self._queue(conn, case, seen)
-                detail = {"overrode": sorted(codes), "reason": reason}
+                detail = {"overrode": sorted(seen.decision.codes), "reason": reason}
                 self.store.move(conn, case, "approved", user.name, "approved", detail)
                 return
 
-    def _separate(self, case_id: int, user: User) -> None:
+    def refusals(self, case_id: int, seen: Assessment, user: User) -> list[str]:
+        """Why this person may not approve, though someone else could."""
+        out = []
+        manager = sorted(seen.decision.codes & NEEDS_MANAGER)
+        if manager and user.role != "manager":
+            out.append(f"a manager must approve: {', '.join(manager)}")
         fields = self.store.rows(
             "SELECT DISTINCT field FROM corrections WHERE case_id = ? AND user = ?", case_id, user.name
         )
         mine = sorted({f["field"] for f in fields} & SENSITIVE)
         if mine:
-            raise NotAllowed(f"you corrected {', '.join(mine)}, so someone else must approve")
+            names = ", ".join(m.replace("_", " ") for m in mine)
+            out.append(f"you corrected {names}, so someone else must approve")
+        return out
+
+    def review(self, case: dict, user: User) -> dict:
+        """All that a person needs to settle a case: the ERP's side of it, where values are printed, what each
+        reader saw, and whether this person can approve."""
+        invoice = parse.invoice(json.loads(case["invoice"] or "{}"))
+        pages = sheets(self.page_folder(case))
+        readings = self.store.rows(
+            "SELECT model, data FROM extractions WHERE case_id = ? ORDER BY id", case["id"]
+        )
+        out = {
+            "pages": [{"width": p["width"], "height": p["height"]} for p in pages],
+            "places": places(pages, invoice),
+            "readings": [json.loads(r["data"]) | {"model": r["model"]} for r in readings],
+            "erp": None,
+            "erp_down": False,
+            "cannot_approve": [],
+        }
+        if case["state"] != "in_review":
+            return out
+        try:
+            _, seen = self.look(case)
+        except ErpError:
+            return out | {"erp_down": True, "cannot_approve": ["the ERP cannot be reached"]}
+        order, pairs = seen.match.order, seen.match.pairs
+        out["cannot_approve"] = blockers(seen) + self.refusals(case["id"], seen, user)
+        out["erp"] = {
+            "vendors": [
+                {"id": v.id, "name": v.name, "bank_account": v.bank_account, "status": v.status}
+                for v in seen.match.vendors
+            ],
+            "order": order and {"number": order.number, "currency": order.currency, "status": order.status},
+            "lines": [
+                o and {k: str(getattr(o, k)) for k in ("description", "unit_price", "received", "billed")}
+                for _, o in pairs
+            ],
+        }
+        return out
 
     def reject(self, case_id: int, version: int, reason: str, user: User) -> None:
-        case = self._open(case_id, version, "in_review")
+        case = self._open(case_id, version, "in_review", "failed")
         with self.store.write() as conn:
             self.store.move(conn, case, "rejected", user.name, "rejected", {"reason": reason})
 

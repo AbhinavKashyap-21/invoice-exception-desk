@@ -1,11 +1,13 @@
 """The HTTP API of the desk. Run it with `uvicorn --factory desk.api:from_env`."""
 
 import json
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from desk.erp.client import ErpError
@@ -14,6 +16,11 @@ from desk.workflow.access import ROLES, find_user
 from desk.workflow.service import CannotApprove, Desk, NotAllowed, User
 from desk.workflow.store import MOVES, Conflict
 
+WEB = Path(__file__).with_name("web")
+SCREEN_RULES = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self';"
+    " base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+)
 Reason = Annotated[str, Field(min_length=3, max_length=500)]
 
 
@@ -31,7 +38,7 @@ class Retry(BaseModel):
 
 
 def create_app(desk: Desk) -> FastAPI:
-    app, store = FastAPI(title="Invoice Exception Desk"), desk.store
+    app, store = FastAPI(title="Invoice Exception Desk", redoc_url=None), desk.store
 
     def may(permission: str):
         def check(authorization: str = Header("")) -> User:
@@ -103,6 +110,28 @@ def create_app(desk: Desk) -> FastAPI:
     def case(case_id: int, user: Annotated[User, may("view")]) -> dict:
         return show(get(case_id))
 
+    @app.get("/me")
+    def me(user: Annotated[User, may("view")]) -> dict:
+        return {"name": user.name, "role": user.role, "may": sorted(ROLES[user.role])}
+
+    @app.get("/summary")
+    def summary(user: Annotated[User, may("view")]) -> dict[str, int]:
+        """How many cases are in each state."""
+        found = store.rows("SELECT state, COUNT(*) AS n FROM cases GROUP BY state")
+        return dict.fromkeys(MOVES, 0) | {r["state"]: r["n"] for r in found}
+
+    @app.get("/cases/{case_id}/review")
+    def review(case_id: int, user: Annotated[User, may("view")]) -> dict:
+        found = get(case_id)
+        return show(found) | desk.review(found, user)
+
+    @app.get("/cases/{case_id}/pages/{number}")
+    def page(case_id: int, number: int, user: Annotated[User, may("view")]):
+        path = desk.page_folder(get(case_id)) / f"{number}.jpg"
+        if not path.is_file():
+            raise HTTPException(404, "no such page")
+        return FileResponse(path, media_type="image/jpeg", headers={"X-Content-Type-Options": "nosniff"})
+
     @app.get("/cases/{case_id}/document")
     def document(case_id: int, user: Annotated[User, may("view")]):
         headers = {"X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox"}
@@ -140,6 +169,21 @@ def create_app(desk: Desk) -> FastAPI:
         newest = store.rows("SELECT id, hash FROM audit_events ORDER BY id DESC LIMIT 1")
         return {"intact": broken is None, "first_broken": broken, "newest": newest[0] if newest else None}
 
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        """The screen runs only its own script and cannot be framed. Answers are not kept on disk."""
+        response = await call_next(request)
+        if request.url.path != "/docs":  # the API explorer loads its script from elsewhere
+            response.headers.setdefault("Content-Security-Policy", SCREEN_RULES)
+        response.headers.setdefault("Cache-Control", "no-store")
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    @app.get("/", include_in_schema=False)
+    def home():
+        return FileResponse(WEB / "index.html")
+
+    app.mount("/web", StaticFiles(directory=WEB), name="web")
     return app
 
 

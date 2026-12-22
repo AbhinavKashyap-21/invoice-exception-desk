@@ -15,7 +15,7 @@ from pathlib import Path
 MOVES = {
     "received": {"extracted", "failed"},
     "extracted": {"approved", "in_review"},
-    "failed": {"in_review"},
+    "failed": {"in_review", "rejected"},
     "in_review": {"in_review", "approved", "rejected"},
     "approved": {"posted", "post_failed", "in_review"},
     "post_failed": {"approved"},
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS decisions (
 CREATE INDEX IF NOT EXISTS decisions_case ON decisions (case_id);
 CREATE TABLE IF NOT EXISTS findings (
     id INTEGER PRIMARY KEY, decision_id INTEGER NOT NULL REFERENCES decisions, code TEXT NOT NULL,
-    severity TEXT NOT NULL, message TEXT NOT NULL);
+    severity TEXT NOT NULL, message TEXT NOT NULL, place TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS findings_decision ON findings (decision_id);
 CREATE TABLE IF NOT EXISTS corrections (
     id INTEGER PRIMARY KEY, case_id INTEGER NOT NULL REFERENCES cases, user TEXT NOT NULL,
@@ -77,6 +77,9 @@ class Store:
         try:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.executescript(SCHEMA)
+            columns = {r["name"] for r in conn.execute("PRAGMA table_info(findings)")}
+            if "place" not in columns:  # a database made in Phase 3
+                conn.execute("ALTER TABLE findings ADD COLUMN place TEXT NOT NULL DEFAULT ''")
         finally:
             conn.close()
 
@@ -118,7 +121,9 @@ class Store:
         if not found:
             return None
         findings = self.rows(
-            "SELECT code, severity, message FROM findings WHERE decision_id = ? ORDER BY id", found[0]["id"]
+            'SELECT code, severity, message, place AS "where" FROM findings'
+            " WHERE decision_id = ? ORDER BY id",
+            found[0]["id"],
         )
         return found[0] | {"settled": json.loads(found[0]["settled"]), "findings": findings}
 
@@ -162,8 +167,8 @@ class Store:
             ),
         )
         conn.executemany(
-            "INSERT INTO findings (decision_id, code, severity, message) VALUES (?, ?, ?, ?)",
-            [(cursor.lastrowid, f.code, f.severity, f.message) for f in decision.findings],
+            "INSERT INTO findings (decision_id, code, severity, message, place) VALUES (?, ?, ?, ?, ?)",
+            [(cursor.lastrowid, f.code, f.severity, f.message, f.where) for f in decision.findings],
         )
 
     # Work for the worker. A lease lets another worker take over if the first one dies.

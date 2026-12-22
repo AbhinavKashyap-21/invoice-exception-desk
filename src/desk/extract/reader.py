@@ -12,6 +12,7 @@ import pymupdf
 from desk import parse
 from desk.domain import Invoice, norm_id
 from desk.extract.llm import Model, Reply
+from desk.extract.pages import picture, rows_of
 
 PROMPT_VERSION = "1"
 TEXT_MODEL = "databricks-qwen3-next-80b-a3b-instruct"
@@ -102,7 +103,7 @@ def load(path: Path) -> tuple[list[str], list[str] | None]:
             texts = [layout_text(page) for page in doc]
             if all(len(t.strip()) >= MIN_TEXT for t in texts):
                 return texts, None
-            images = [page.get_pixmap(dpi=150).tobytes("jpeg", jpg_quality=85) for page in doc]
+            images = [picture(page) for page in doc]
     except (RuntimeError, ValueError) as error:
         raise UnreadableDocument("the file is not a readable PDF") from error
     return texts, ["data:image/jpeg;base64," + base64.b64encode(i).decode() for i in images]
@@ -110,15 +111,8 @@ def load(path: Path) -> tuple[list[str], list[str] | None]:
 
 def layout_text(page: pymupdf.Page) -> str:
     """Words on the same printed row stay on one line, so table rows survive."""
-    rows: list[tuple[float, list]] = []
-    for word in sorted(page.get_text("words"), key=lambda w: (w[3], w[0])):
-        if rows and abs(rows[-1][0] - word[3]) < 3:
-            rows[-1][1].append(word)
-        else:
-            rows.append((word[3], [word]))
     out = []
-    for _, words in rows:
-        words.sort(key=lambda w: w[0])
+    for words in rows_of(page):
         line = words[0][4]
         for a, b in zip(words, words[1:], strict=False):
             line += ("   " if b[0] - a[2] > 8 else " ") + b[4]

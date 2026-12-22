@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice desk</title>
+<link rel="stylesheet" href="/web/app.css">
+<link rel="icon" href="/web/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Invoice desk</h1>
+  <label for="token">Your access token</label>
+  <input id="token" type="password" autocomplete="off" required>
+  <button class="primary">Sign in</button>
+  <p id="login-problem" role="alert"></p>
+</form>
+
+<div id="desk" hidden>
+  <header>
+    <h1>Invoice desk</h1>
+    <nav id="states" aria-label="Queues"></nav>
+    <p id="who"></p>
+    <button id="leave" class="quiet">Sign out</button>
+  </header>
+  <main>
+    <section id="queue" aria-label="Cases"></section>
+    <section id="paper" aria-label="Invoice page"></section>
+    <section id="side" aria-label="Case"></section>
+  </main>
+  <p id="notice" role="status"></p>
+</div>
+<script src="/web/app.js"></script>
+</body>
+</html>

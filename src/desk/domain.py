@@ -77,6 +77,7 @@ class Finding:
     code: str
     severity: str
     message: str
+    where: str = ""  # the value it is about, such as `total` or `lines.0.unit_price`
 
 
 @dataclass(frozen=True)
