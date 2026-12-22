@@ -1,6 +1,7 @@
 """What the review screen is given: page images, positions of values, the ERP's side, and who may approve."""
 
 import json
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -137,7 +138,12 @@ def test_the_screen_is_served_with_strict_rules_and_page_images_need_a_token(tmp
     rules = home.headers["content-security-policy"]
     assert home.status_code == 200 and "default-src 'none'" in rules and "unsafe" not in rules
     assert "<script>" not in home.text and "style=" not in home.text
-    assert "innerHTML" not in (WEB / "app.js").read_text(encoding="utf-8")
+    scripts = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "motion.js"))
+    assert "innerHTML" not in scripts and "insertAdjacentHTML" not in scripts
+    assert "font-src 'self'" in rules and "https://" not in home.text  # nothing is fetched from anyone else
+    for asset in re.findall(r'"(/web/[^"]+)"', home.text):
+        assert http.get(asset).status_code == 200
+    assert "prefers-reduced-motion" in http.get("/web/app.css").text
     folder = bench.desk.page_folder(bench.store.case(case_id))
     folder.mkdir()
     (folder / "0.jpg").write_bytes(b"\xff\xd8image")

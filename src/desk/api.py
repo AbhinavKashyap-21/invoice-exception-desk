@@ -20,7 +20,7 @@ from desk.workflow.store import MOVES, Conflict
 WEB = Path(__file__).with_name("web")
 SCREEN_RULES = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self';"
-    " base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    " font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 Reason = Annotated[str, Field(min_length=3, max_length=500)]
 

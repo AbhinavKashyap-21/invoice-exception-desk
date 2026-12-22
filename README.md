@@ -21,6 +21,8 @@ No account and no model needed: the demo uses recorded model answers. Tested on 
 The first start prepares 55 invoices, which takes a minute or two. You get your own copy and can switch between clerk,
 manager and auditor.
 
+![The start page: an invoice is read, checked and held](docs/start-page.jpg)
+
 **Status:** built: reading, rules, a crash-safe workflow, an HTTP API with roles, the review desk, attacks and defences, a
 merge gate, traces, alerts and a load test. The demo is not online yet. All data is synthetic.
 

@@ -27,6 +27,7 @@ const $ = (id) => document.getElementById(id);
 const DEMO = "demo" in document.body.dataset; // no accounts: a visitor plays each role in a copy of their own
 let token = sessionStorage.getItem("token");
 let me = null, state = "in_review", cases = [], open = null, edited = null, zoom = 100, opening = 0;
+let counted = {}, listed = null; // what the last drawing showed, so that only changes move
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -65,8 +66,9 @@ const post = async (path, body) =>
 let noticeTimer;
 function say(text) {
   $("notice").textContent = text;
+  $("notice").classList.add("on");
   clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => ($("notice").textContent = ""), 6000);
+  noticeTimer = setTimeout(() => $("notice").classList.remove("on"), 6000);
 }
 const guarded = (work) => (...args) => work(...args).catch((e) => { if (e.status !== 401) say(sentence(e.message)); });
 const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -79,7 +81,9 @@ const same = (a, b) => String(a ?? "").replace(/[^a-z0-9]/gi, "").toUpperCase() 
 
 function signOut(problem = "") {
   sessionStorage.removeItem("token");
-  token = me = open = edited = null;
+  token = me = open = edited = listed = null;
+  counted = {};
+  tie(null);
   $("desk").hidden = true;
   $("login").hidden = DEMO;
   $("welcome").hidden = !DEMO;
@@ -88,28 +92,36 @@ function signOut(problem = "") {
   if (!DEMO) $("token").focus();
 }
 
-async function begin() {
-  $("begin").disabled = true;
+async function begin(wanted) {
+  const buttons = document.querySelectorAll("#welcome button");
+  buttons.forEach((b) => (b.disabled = true));
+  $("begin").textContent = "Opening";
+  $("welcome-problem").textContent = "";
+  state = "in_review";
   try {
     const people = await post("/demo", {});
     sessionStorage.setItem("people", JSON.stringify(people));
-    await become("clerk");
+    $("desk").classList.add("arriving");
+    scrollTo(0, 0);
+    await crossOver(() => become("clerk", wanted));
   } catch (e) {
     $("welcome-problem").textContent = e.message;
   } finally {
-    $("begin").disabled = false;
+    $("desk").classList.remove("arriving");
+    $("begin").textContent = "Open the desk";
+    buttons.forEach((b) => (b.disabled = false));
   }
 }
 
-async function become(role) {
+async function become(role, wanted) {
   token = JSON.parse(sessionStorage.getItem("people"))[role];
   sessionStorage.setItem("token", token);
   const at = open?.id;
   me = await get("/me");
-  drawRoles();
   $("welcome").hidden = true;
   $("desk").hidden = false;
-  await load(!at);
+  drawRoles();
+  await load(!at, wanted);
   if (at) await show(at); // the same case, seen by someone else
 }
 
@@ -119,6 +131,7 @@ function drawRoles() {
   if (DEMO) $("roles").replaceChildren(...["clerk", "manager", "auditor"].map((role) => el("button", {
     "aria-pressed": String(role === me.role), onclick: () => { if (leaveEdits()) guarded(become)(role); },
   }, sentence(role))));
+  if (DEMO) mark($("roles"), $("roles").querySelector("[aria-pressed=true]"));
 }
 
 async function start() {
@@ -133,16 +146,20 @@ async function start() {
   await load(true);
 }
 
-async function load(pickFirst) {
+async function load(pickFirst, wanted) {
   const [counts, found] = await Promise.all([get("/summary"), get(`/cases?state=${state}&limit=200`)]);
   cases = found;
   $("states").replaceChildren(...QUEUES.map(([key, label]) => el("button", {
     "aria-current": key === state, onclick: () => { if (leaveEdits()) { state = key; guarded(load)(true); } },
   }, label, el("b", {}, String(counts[key])))));
+  mark($("states"), $("states").querySelector("[aria-current=true]"));
+  $("states").querySelectorAll("b").forEach((b, n) => roll(b, counted[QUEUES[n][0]], counts[QUEUES[n][0]]));
+  counted = counts;
   drawQueue();
   if (pickFirst) {
-    if (cases.length) await show(cases[0].id);
-    else { open = null; drawQueue(); $("paper").replaceChildren(); $("side").replaceChildren(el("p", { className: "empty" }, state === "in_review" ? "Nothing to review." : "No cases here.")); }
+    const asked = wanted && (cases.find((c) => findings(c)[0]?.code === wanted) || cases.find((c) => findings(c).some((f) => f.code === wanted)));
+    if (cases.length) await show((asked || cases[0]).id);
+    else { open = null; tie(null); drawQueue(); $("paper").replaceChildren(); $("side").replaceChildren(el("p", { className: "empty" }, state === "in_review" ? "Nothing to review." : "No cases here.")); }
   }
 }
 
@@ -150,21 +167,27 @@ const findings = (item) => (item.decision && item.state !== "posted" ? item.deci
   .slice().sort((a, b) => RANK[a.severity] - RANK[b.severity]);
 
 function drawQueue() {
-  $("queue").replaceChildren(...cases.map((item) => {
-    const reasons = [...new Set(findings(item).map((f) => TITLES[f.code] || f.code))];
-    return el("button", { "aria-current": open?.id === item.id, onclick: () => { if (leaveEdits()) guarded(show)(item.id); } },
-      el("div", { className: "top" }, el("span", {}, item.invoice?.vendor_name || `Case ${item.id}`),
-        el("span", { className: "money" }, item.invoice ? money(item.invoice.total, item.invoice.currency) : "")),
-      el("div", { className: "why" }, reasons[0] || item.problem || age(item.received_at),
-        reasons.length > 1 ? ` and ${reasons.length - 1} more` : ""));
-  }));
-  if (cases.length === 200) $("queue").append(el("p", { className: "empty" }, "Showing the oldest 200."));
+  const first = listed !== state;
+  listed = state;
+  settleRows($("queue"), () => {
+    $("queue").replaceChildren(...cases.map((item) => {
+      const found = findings(item);
+      const reasons = [...new Set(found.map((f) => TITLES[f.code] || f.code))];
+      return el("button", { "data-id": String(item.id), "aria-current": open?.id === item.id, onclick: () => { if (leaveEdits()) guarded(show)(item.id); } },
+        el("div", { className: "top" }, el("span", {}, item.invoice?.vendor_name || `Case ${item.id}`),
+          el("span", { className: "money" }, item.invoice ? money(item.invoice.total, item.invoice.currency) : "")),
+        el("div", { className: "why" }, reasons.length ? el("b", { className: found[0].severity }, reasons[0]) : item.problem || age(item.received_at),
+          reasons.length > 1 ? ` and ${reasons.length - 1} more` : ""));
+    }));
+    if (cases.length === 200) $("queue").append(el("p", { className: "empty" }, "Showing the oldest 200."));
+  }, first);
+  mark($("queue"), $("queue").querySelector("[aria-current=true]"));
 }
 function age(seconds) {
   return new Date(seconds * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
-const isEdited = () => edited && JSON.stringify(edited) !== JSON.stringify(original());
+const isEdited = () => open && edited && JSON.stringify(edited) !== JSON.stringify(original());
 const leaveEdits = () => !isEdited() || confirm("Leave without saving your corrections?");
 const blankLine = () => ({ description: "", quantity: "", unit_price: "", amount: "", sku: null });
 function original() {
@@ -179,14 +202,18 @@ async function show(id) {
   const turn = ++opening;
   const found = await get(`/cases/${id}/review`);
   if (turn !== opening) return; // another case was opened meanwhile
+  const again = open?.id === id && $("page-0"); // the same page, after a correction or seen by someone else
   open = found;
   edited = original();
   drawQueue();
-  drawSide();
-  await drawPaper(turn);
+  bringIntoView($("queue"), $("queue").querySelector("[aria-current=true]"));
+  drawSide(!again);
+  if (again) drawSpots(); else await drawPaper();
+  const about = findings(open).findIndex((f) => open.places[f.where]);
+  if (turn === opening && about >= 0) drawSpots(findings(open)[about].where, document.querySelectorAll("#side button.reason")[about], "stay");
 }
 
-async function drawPaper(turn) {
+async function drawPaper() {
   const id = open.id;
   const bar = el("div", { className: "bar" },
     el("span", {}, open.route === "scan" ? "Scanned: positions on the page are not known" : open.pages.length ? "Click a reason or a field to find it here" : "No preview"),
@@ -202,17 +229,22 @@ async function drawPaper(turn) {
   $("paper").replaceChildren(bar, ...sheets);
   $("paper").scrollTop = 0;
   drawSpots();
+  document.querySelectorAll(".spot").forEach((s, n) => { s.style.setProperty("--i", n); s.classList.add("enter"); });
+  if (!$("desk").classList.contains("arriving"))
+    sheets.forEach((sheet, n) => move(sheet, [{ opacity: 0, transform: "translateY(36px) rotate(.8deg)" }, { opacity: 1, transform: "none" }], { delay: n * 45 }));
   await Promise.all(sheets.map(async (sheet, n) => {
     const url = URL.createObjectURL(await (await call(`/cases/${id}/pages/${n}`)).blob());
-    if (turn !== opening) return URL.revokeObjectURL(url);
-    const image = el("img", { alt: `Page ${n + 1} of the invoice`, onload: () => URL.revokeObjectURL(url) });
+    if (!sheet.isConnected) return URL.revokeObjectURL(url);
+    const image = el("img", { alt: `Page ${n + 1} of the invoice`, onload: () => { URL.revokeObjectURL(url); sheet.classList.add("ready"); } });
     image.src = url;
+    await image.decode().catch(() => {}); // so the page never arrives blank
     sheet.prepend(image);
   }));
 }
 function resize(by) {
   zoom = Math.min(250, Math.max(50, zoom + by));
   document.querySelectorAll(".sheet").forEach((s) => (s.style.width = `${zoom}%`));
+  follow();
 }
 async function original_file() {
   const tab = window.open("", "_blank");
@@ -222,7 +254,8 @@ async function original_file() {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) { tab?.close(); throw e; }
 }
-function drawSpots(now) {
+function drawSpots(now, from, stay) {
+  const entering = stay && document.querySelector(".spot.enter");
   document.querySelectorAll(".spot").forEach((s) => s.remove());
   const marked = new Map(findings(open).filter((f) => f.where).reverse().map((f) => [f.where, f.severity]));
   if (now && !marked.has(now)) marked.set(now, "");
@@ -234,20 +267,24 @@ function drawSpots(now) {
     const spot = el("div", { className: `spot ${severity} ${where === now ? "now" : ""}` });
     Object.assign(spot.style, { left: `${x0 * 100}%`, top: `${y0 * 100}%`, width: `${(x1 - x0) * 100}%`, height: `${(y1 - y0) * 100}%` });
     sheet.append(spot);
-    if (where === now) spot.scrollIntoView({ block: "center", inline: "nearest" });
+    if (entering) { spot.style.setProperty("--i", 0); spot.classList.add("enter"); }
+    if (where === now && !stay) spot.scrollIntoView({ block: "center", inline: "nearest", behavior: calm.matches ? "auto" : "smooth" });
   }
+  tie(now ? from : null);
 }
 
 const may = (what) => me.may.includes(what);
 const canEdit = () => may("correct") && ["in_review", "failed"].includes(open.state);
 
-function drawSide() {
+function drawSide(fresh) {
+  tie(null);
   const invoice = open.invoice || {};
   const parts = [el("div", {}, el("div", { className: "title" }, el("h2", {}, invoice.vendor_name || `Case ${open.id}`),
     el("h2", { className: "money" }, open.invoice ? money(invoice.total, invoice.currency) : "")),
   el("p", { className: "sub" }, `Case ${open.id}, received ${age(open.received_at)}${open.erp_id ? `, posted as ${open.erp_id}` : ""}`))];
   parts.push(drawReasons(), drawFields(), drawLines(), drawActions());
   $("side").replaceChildren(...parts.filter(Boolean));
+  $("side").classList.toggle("enter", Boolean(fresh));
   $("side").scrollTop = 0;
   if (may("audit")) guarded(drawLog)(open.id);
 }
@@ -256,7 +293,7 @@ function drawReasons() {
   const box = el("div", { className: "reasons" });
   if (open.problem) box.append(el("div", { className: "reason high" }, el("b", {}, open.state === "failed" ? "Could not be read" : "The ERP did not take it"), open.problem));
   for (const f of findings(open))
-    box.append(el("button", { className: `reason ${f.severity}`, onclick: () => drawSpots(f.where) }, el("b", {}, TITLES[f.code] || f.code), f.message));
+    box.append(el("button", { className: `reason ${f.severity}`, onclick: (e) => drawSpots(f.where, e.currentTarget) }, el("b", {}, TITLES[f.code] || f.code), f.message));
   if (!box.childElementCount && open.state === "in_review") box.append(el("div", { className: "reason good" }, "No problems are left. It needs a person's approval."));
   return box.childElementCount ? el("div", {}, el("h3", {}, open.state === "failed" ? "What happened" : "Why it is here"), box) : null;
 }
@@ -266,7 +303,7 @@ const flagged = (where) => findings(open).some((f) => f.where === where && f.cod
 
 function box(where, value, label, onchange) {
   const input = el("input", {
-    value, readOnly: !canEdit(), autocomplete: "off", spellcheck: false, "aria-label": label, onfocus: () => drawSpots(where),
+    value, readOnly: !canEdit(), autocomplete: "off", spellcheck: false, "aria-label": label, onfocus: () => drawSpots(where, input),
     oninput: () => { onchange(input.value); input.classList.toggle("changed", input.value !== value); drawActions(true); },
   });
   return input;
@@ -358,6 +395,7 @@ function giveReason() {
   const text = $("reason").value.trim();
   if (text.length >= 3) return text;
   $("reason").focus();
+  shake($("reason"));
   say("Write a short reason first.");
   return null;
 }
@@ -376,7 +414,8 @@ const settle = async (action) => {
     const at = cases.findIndex((c) => c.id === open.id);
     await post(`/cases/${open.id}/${action}`, { version: open.version, reason });
     say(action === "approve" ? "Approved. It will be posted to the ERP." : "Rejected.");
-    await load(false);
+    tie(null);
+    await Promise.all([stamp(action === "approve" ? "Approved" : "Rejected", action, `by the ${me.role}`), load(false)]);
     const next = cases[Math.min(Math.max(at, 0), cases.length - 1)];
     if (next) await show(next.id); else await load(true);
   });
@@ -413,7 +452,8 @@ $("login").addEventListener("submit", (event) => {
   sessionStorage.setItem("token", token);
   start();
 });
-$("begin").addEventListener("click", begin);
+$("begin").addEventListener("click", () => begin());
+document.querySelectorAll("[data-try]").forEach((b) => b.addEventListener("click", () => begin(b.dataset.try)));
 if (DEMO) $("leave").textContent = "Start over";
 $("leave").addEventListener("click", () => { if (!open || leaveEdits()) signOut(); });
 window.addEventListener("beforeunload", (event) => { if (open && isEdited()) event.preventDefault(); });
