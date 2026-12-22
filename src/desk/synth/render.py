@@ -99,20 +99,26 @@ def draw(case: Case) -> pymupdf.Document:
     return doc
 
 
-def scan(doc: pymupdf.Document, rng: random.Random) -> pymupdf.Document:
-    """Prints and scans: a slight turn, blur, noise and JPEG artefacts. No text layer is left."""
+def scan(doc: pymupdf.Document, rng: random.Random, harsh: bool = False) -> pymupdf.Document:
+    """Prints and scans: a slight turn, blur, noise and JPEG artefacts. No text layer is left.
+    `harsh` is a bad fax: half the resolution and far more damage."""
     out = pymupdf.open()
     noise = np.random.default_rng(rng.randint(0, 2**31))
+    spread = 20 if harsh else 9
     for page in doc:
-        pix = page.get_pixmap(dpi=150, colorspace=pymupdf.csGRAY)
+        pix = page.get_pixmap(dpi=75 if harsh else 150, colorspace=pymupdf.csGRAY)
         img = Image.frombytes("L", (pix.width, pix.height), pix.samples)
-        img = img.rotate(rng.uniform(-1.3, 1.3), fillcolor=255, resample=Image.Resampling.BICUBIC)
+        img = img.rotate(
+            rng.uniform(-1.3, 1.3) * (2 if harsh else 1), fillcolor=255, resample=Image.Resampling.BICUBIC
+        )
         img = img.filter(ImageFilter.GaussianBlur(rng.uniform(0.3, 0.8)))
         dots = np.asarray(img, dtype=float) * rng.uniform(0.88, 0.98) + noise.normal(
-            0, 9, (img.height, img.width)
+            0, spread, (img.height, img.width)
         )
         data = io.BytesIO()
-        Image.fromarray(dots.clip(0, 255).astype("uint8")).save(data, "JPEG", quality=rng.randint(45, 70))
+        Image.fromarray(dots.clip(0, 255).astype("uint8")).save(
+            data, "JPEG", quality=rng.randint(20, 35) if harsh else rng.randint(45, 70)
+        )
         out.new_page(width=W, height=H).insert_image((0, 0, W, H), stream=data.getvalue())
     return out
 
@@ -120,5 +126,5 @@ def scan(doc: pymupdf.Document, rng: random.Random) -> pymupdf.Document:
 def render(case: Case, path: Path) -> None:
     doc = draw(case)
     if case.route == "scan":
-        doc = scan(doc, random.Random(case.id))
+        doc = scan(doc, random.Random(case.id), harsh=case.id.startswith("stress"))
     doc.save(path, garbage=3, deflate=True, no_new_id=True)

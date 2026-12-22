@@ -1,4 +1,4 @@
-"""Writes the labelled sets: `python -m desk.synth` fills data/dev and data/heldout."""
+"""Writes the labelled sets: `python -m desk.synth` fills data/dev, data/heldout and data/stress."""
 
 import argparse
 import json
@@ -19,7 +19,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("data"))
     out = parser.parse_args().out
-    for split in ("dev", "heldout"):
+    for split in ("dev", "heldout", "stress"):
         cases, folder = build_split(split), out / split
         folder.mkdir(parents=True, exist_ok=True)
         with ProcessPoolExecutor(4) as pool:

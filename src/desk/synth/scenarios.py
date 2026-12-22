@@ -35,6 +35,8 @@ FIRST = {
     "dev": ["Northwind", "Harbor", "Cedar", "Summit", "Ironbridge", "Lakeside", "Redwood", "Pioneer"],
     "heldout": ["Bluestone", "Kestrel", "Marlow", "Quarry", "Tidewater", "Alder", "Vantage", "Foxglove"],
 }
+FIRST["stress"] = FIRST["heldout"]
+OFFSET = {"dev": 0, "heldout": 5000, "stress": 8000}  # ids never repeat between sets
 SECOND = [
     "Tools",
     "Supply",
@@ -79,8 +81,7 @@ def _bank(rng: random.Random) -> str:
 
 def build_case(split: str, index: int, scenario: str, route: str, layout: str, seed: int) -> Case:
     rng = random.Random(f"{seed}/{split}/{index}")
-    offset = 0 if split == "dev" else 5000  # ids never repeat between the two sets
-    uid = 1000 + offset + index
+    uid = 1000 + OFFSET[split] + index
     vendor = {
         "id": f"V{uid}",
         "name": f"{rng.choice(FIRST[split])} {SECOND[index % len(SECOND)]} {rng.choice(ENDING)}",
@@ -194,10 +195,17 @@ def _twist(case: Case, scenario: str, vendor: dict, order: dict, rng: random.Ran
 
 
 def build_split(split: str, seed: int = 7) -> list[Case]:
-    """70 cases: 5 clean scenarios six times and 20 problem ones twice, alternately digital and scanned."""
+    """Dev and held-out: 70 cases, 30 clean and 40 with problems, half of each scanned.
+    Stress: 50 badly degraded scans, two per scenario."""
     layouts = ["classic", "ledger", "modern"] if split == "dev" else ["classic", "ledger", "modern", "unseen"]
-    plan = [(s, n) for s in EXPECTED for n in range(6 if s in CLEAN else 2)]
-    return [
-        build_case(split, i, s, "scan" if n % 2 else "digital", layouts[(i // 2 + n) % len(layouts)], seed)
-        for i, (s, n) in enumerate(plan)
-    ]
+    turn: dict[tuple[bool, str], int] = {}
+    cases = []
+    for scenario in EXPECTED:
+        for n in range(6 if scenario in CLEAN and split != "stress" else 2):
+            # Layouts take turns within each group, so no group is measured on one layout only.
+            route = "scan" if n % 2 or split == "stress" else "digital"
+            group = (scenario in CLEAN, route)
+            turn[group] = turn.get(group, -1) + 1
+            layout = layouts[turn[group] % len(layouts)]
+            cases.append(build_case(split, len(cases), scenario, route, layout, seed))
+    return cases

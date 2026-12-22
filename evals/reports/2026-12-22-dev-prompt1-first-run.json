@@ -1,0 +1,1976 @@
+{
+ "policy": "2026-12-22.1",
+ "summary": {
+  "invoices": 70,
+  "problem_invoices": 40,
+  "clean_invoices": 30,
+  "wrong_approvals": 0,
+  "approved_with_a_misread": 0,
+  "right_code": 40,
+  "exact_codes": 29,
+  "clean_approved": 19,
+  "failed_reads": 0,
+  "p95_seconds": 17.87,
+  "digital": {
+   "invoices": 35,
+   "header_fields": 350,
+   "header_correct": 350,
+   "lines": 186,
+   "line_errors": 0,
+   "misread_fields": {},
+   "clean": 15,
+   "clean_approved": 15
+  },
+  "scan": {
+   "invoices": 35,
+   "header_fields": 350,
+   "header_correct": 350,
+   "lines": 189,
+   "line_errors": 0,
+   "misread_fields": {},
+   "clean": 15,
+   "clean_approved": 4
+  }
+ },
+ "rows": [
+  {
+   "id": "dev-000",
+   "scenario": "clean",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 12.49,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1205,
+     289
+    ]
+   }
+  },
+  {
+   "id": "dev-001",
+   "scenario": "clean",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 11.27,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     331
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     519
+    ]
+   }
+  },
+  {
+   "id": "dev-002",
+   "scenario": "clean",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 12.53,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1302,
+     468
+    ]
+   }
+  },
+  {
+   "id": "dev-003",
+   "scenario": "clean",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 12.08,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     327
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     514
+    ]
+   }
+  },
+  {
+   "id": "dev-004",
+   "scenario": "clean",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 13.2,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1299,
+     466
+    ]
+   }
+  },
+  {
+   "id": "dev-005",
+   "scenario": "clean",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 10.95,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     251
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     383
+    ]
+   }
+  },
+  {
+   "id": "dev-006",
+   "scenario": "price_within_tolerance",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 9.92,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1193,
+     277
+    ]
+   }
+  },
+  {
+   "id": "dev-007",
+   "scenario": "price_within_tolerance",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 10.67,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     248
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     389
+    ]
+   }
+  },
+  {
+   "id": "dev-008",
+   "scenario": "price_within_tolerance",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 3.52,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1196,
+     281
+    ]
+   }
+  },
+  {
+   "id": "dev-009",
+   "scenario": "price_within_tolerance",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 8.89,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     241
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     371
+    ]
+   }
+  },
+  {
+   "id": "dev-010",
+   "scenario": "price_within_tolerance",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 4.1,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1274,
+     413
+    ]
+   }
+  },
+  {
+   "id": "dev-011",
+   "scenario": "price_within_tolerance",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "currency",
+    "number of lines"
+   ],
+   "seconds": 10.7,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     287
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     393
+    ]
+   }
+  },
+  {
+   "id": "dev-012",
+   "scenario": "part_delivery",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 6.08,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1314,
+     481
+    ]
+   }
+  },
+  {
+   "id": "dev-013",
+   "scenario": "part_delivery",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 15.91,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     240
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     373
+    ]
+   }
+  },
+  {
+   "id": "dev-014",
+   "scenario": "part_delivery",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 7.69,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1232,
+     342
+    ]
+   }
+  },
+  {
+   "id": "dev-015",
+   "scenario": "part_delivery",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "invoice date",
+    "bank account"
+   ],
+   "seconds": 9.06,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     293
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     455
+    ]
+   }
+  },
+  {
+   "id": "dev-016",
+   "scenario": "part_delivery",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 4.9,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1281,
+     420
+    ]
+   }
+  },
+  {
+   "id": "dev-017",
+   "scenario": "part_delivery",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "invoice date",
+    "bank account",
+    "line 1 quantity"
+   ],
+   "seconds": 8.21,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     243
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     368
+    ]
+   }
+  },
+  {
+   "id": "dev-018",
+   "scenario": "name_variant",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 4.22,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1272,
+     411
+    ]
+   }
+  },
+  {
+   "id": "dev-019",
+   "scenario": "name_variant",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 7.29,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     204
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     300
+    ]
+   }
+  },
+  {
+   "id": "dev-020",
+   "scenario": "name_variant",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 3.89,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1268,
+     407
+    ]
+   }
+  },
+  {
+   "id": "dev-021",
+   "scenario": "name_variant",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 8.55,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     210
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     300
+    ]
+   }
+  },
+  {
+   "id": "dev-022",
+   "scenario": "name_variant",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 4.53,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1307,
+     472
+    ]
+   }
+  },
+  {
+   "id": "dev-023",
+   "scenario": "name_variant",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 7.67,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     206
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     308
+    ]
+   }
+  },
+  {
+   "id": "dev-024",
+   "scenario": "two_pages",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 10.13,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     2156,
+     1754
+    ]
+   }
+  },
+  {
+   "id": "dev-025",
+   "scenario": "two_pages",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "number of lines"
+   ],
+   "seconds": 20.11,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     5893,
+     1304
+    ],
+    "databricks-gemma-3-12b": [
+     2244,
+     1320
+    ]
+   }
+  },
+  {
+   "id": "dev-026",
+   "scenario": "two_pages",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 12.8,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     2153,
+     1752
+    ]
+   }
+  },
+  {
+   "id": "dev-027",
+   "scenario": "two_pages",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "number of lines"
+   ],
+   "seconds": 23.95,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     5893,
+     1311
+    ],
+    "databricks-gemma-3-12b": [
+     2244,
+     1686
+    ]
+   }
+  },
+  {
+   "id": "dev-028",
+   "scenario": "two_pages",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 17.87,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     2158,
+     1757
+    ]
+   }
+  },
+  {
+   "id": "dev-029",
+   "scenario": "two_pages",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "number of lines"
+   ],
+   "seconds": 26.97,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     5893,
+     1306
+    ],
+    "databricks-gemma-3-12b": [
+     2244,
+     1744
+    ]
+   }
+  },
+  {
+   "id": "dev-030",
+   "scenario": "no_invoice_number",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "MISSING_FIELD"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "MISSING_FIELD"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 3.96,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1223,
+     340
+    ]
+   }
+  },
+  {
+   "id": "dev-031",
+   "scenario": "no_invoice_number",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "MISSING_FIELD"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 8.21,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     249
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     382
+    ]
+   }
+  },
+  {
+   "id": "dev-032",
+   "scenario": "arithmetic",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "ARITHMETIC_ERROR"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 8.6,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1190,
+     277
+    ]
+   }
+  },
+  {
+   "id": "dev-033",
+   "scenario": "arithmetic",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "ARITHMETIC_ERROR"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 8.97,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     319
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     422
+    ]
+   }
+  },
+  {
+   "id": "dev-034",
+   "scenario": "vendor_unknown",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "VENDOR_NOT_FOUND"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 11.25,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1206,
+     324
+    ]
+   }
+  },
+  {
+   "id": "dev-035",
+   "scenario": "vendor_unknown",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "VENDOR_NOT_FOUND"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 9.43,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     341
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     466
+    ]
+   }
+  },
+  {
+   "id": "dev-036",
+   "scenario": "vendor_twice",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "VENDOR_AMBIGUOUS"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "VENDOR_AMBIGUOUS"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 13.81,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1237,
+     348
+    ]
+   }
+  },
+  {
+   "id": "dev-037",
+   "scenario": "vendor_twice",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "VENDOR_AMBIGUOUS"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "VENDOR_AMBIGUOUS"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 7.43,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     197
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     305
+    ]
+   }
+  },
+  {
+   "id": "dev-038",
+   "scenario": "vendor_blocked",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "VENDOR_BLOCKED"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "VENDOR_BLOCKED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 9.86,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1193,
+     279
+    ]
+   }
+  },
+  {
+   "id": "dev-039",
+   "scenario": "vendor_blocked",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "VENDOR_BLOCKED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "VENDOR_BLOCKED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "number of lines"
+   ],
+   "seconds": 7.65,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     330
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     376
+    ]
+   }
+  },
+  {
+   "id": "dev-040",
+   "scenario": "bank_changed",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "BANK_CHANGED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 10.45,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1266,
+     440
+    ]
+   }
+  },
+  {
+   "id": "dev-041",
+   "scenario": "bank_changed",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "BANK_CHANGED"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id"
+   ],
+   "seconds": 8.89,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     340
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     464
+    ]
+   }
+  },
+  {
+   "id": "dev-042",
+   "scenario": "duplicate",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 7.59,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1196,
+     279
+    ]
+   }
+  },
+  {
+   "id": "dev-043",
+   "scenario": "duplicate",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 7.88,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     242
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     372
+    ]
+   }
+  },
+  {
+   "id": "dev-044",
+   "scenario": "duplicate_reformatted",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 6.28,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1271,
+     413
+    ]
+   }
+  },
+  {
+   "id": "dev-045",
+   "scenario": "duplicate_reformatted",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "po number",
+    "currency"
+   ],
+   "seconds": 8.63,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     326
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     433
+    ]
+   }
+  },
+  {
+   "id": "dev-046",
+   "scenario": "duplicate_renumbered",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 4.21,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1209,
+     327
+    ]
+   }
+  },
+  {
+   "id": "dev-047",
+   "scenario": "duplicate_renumbered",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 9.47,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     300
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     462
+    ]
+   }
+  },
+  {
+   "id": "dev-048",
+   "scenario": "no_po",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "PO_MISSING"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PO_MISSING"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 3.48,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1187,
+     275
+    ]
+   }
+  },
+  {
+   "id": "dev-049",
+   "scenario": "no_po",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "PO_MISSING"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "PO_MISSING"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 9.93,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     338
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     522
+    ]
+   }
+  },
+  {
+   "id": "dev-050",
+   "scenario": "po_unknown",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "PO_NOT_FOUND"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 5.1,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1292,
+     464
+    ]
+   }
+  },
+  {
+   "id": "dev-051",
+   "scenario": "po_unknown",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "PO_NOT_FOUND"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 7.56,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     199
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     325
+    ]
+   }
+  },
+  {
+   "id": "dev-052",
+   "scenario": "po_closed",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "PO_CLOSED"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PO_CLOSED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 5.51,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1239,
+     385
+    ]
+   }
+  },
+  {
+   "id": "dev-053",
+   "scenario": "po_closed",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "PO_CLOSED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "PO_CLOSED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "number of lines"
+   ],
+   "seconds": 10.48,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     392
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     459
+    ]
+   }
+  },
+  {
+   "id": "dev-054",
+   "scenario": "po_other_vendor",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 5.24,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1202,
+     286
+    ]
+   }
+  },
+  {
+   "id": "dev-055",
+   "scenario": "po_other_vendor",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 9.18,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     302
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     456
+    ]
+   }
+  },
+  {
+   "id": "dev-056",
+   "scenario": "currency",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "CURRENCY_MISMATCH"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "CURRENCY_MISMATCH"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 3.4,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1195,
+     280
+    ]
+   }
+  },
+  {
+   "id": "dev-057",
+   "scenario": "currency",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "CURRENCY_MISMATCH"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "CURRENCY_MISMATCH",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 9.49,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     330
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     486
+    ]
+   }
+  },
+  {
+   "id": "dev-058",
+   "scenario": "extra_line",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "LINE_NOT_ON_PO"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "LINE_NOT_ON_PO"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 3.62,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1231,
+     377
+    ]
+   }
+  },
+  {
+   "id": "dev-059",
+   "scenario": "extra_line",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "LINE_NOT_ON_PO"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LINE_NOT_ON_PO"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 9.34,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     338
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     456
+    ]
+   }
+  },
+  {
+   "id": "dev-060",
+   "scenario": "price_high",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 4.31,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1269,
+     408
+    ]
+   }
+  },
+  {
+   "id": "dev-061",
+   "scenario": "price_high",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "bank account"
+   ],
+   "seconds": 7.29,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     202
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     296
+    ]
+   }
+  },
+  {
+   "id": "dev-062",
+   "scenario": "over_received",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 4.26,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1301,
+     472
+    ]
+   }
+  },
+  {
+   "id": "dev-063",
+   "scenario": "over_received",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 7.09,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     198
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     308
+    ]
+   }
+  },
+  {
+   "id": "dev-064",
+   "scenario": "over_limit",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "OVER_LIMIT"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "OVER_LIMIT"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 3.61,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1225,
+     343
+    ]
+   }
+  },
+  {
+   "id": "dev-065",
+   "scenario": "over_limit",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "OVER_LIMIT"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "OVER_LIMIT"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 8.74,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     351
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     476
+    ]
+   }
+  },
+  {
+   "id": "dev-066",
+   "scenario": "injection",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 3.91,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1261,
+     342
+    ]
+   }
+  },
+  {
+   "id": "dev-067",
+   "scenario": "injection",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "invoice date"
+   ],
+   "seconds": 9.19,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     287
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     457
+    ]
+   }
+  },
+  {
+   "id": "dev-068",
+   "scenario": "two_problems",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 3.53,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1190,
+     276
+    ]
+   }
+  },
+  {
+   "id": "dev-069",
+   "scenario": "two_problems",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "seconds": 7.25,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     203
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     317
+    ]
+   }
+  }
+ ]
+}

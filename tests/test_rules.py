@@ -17,7 +17,7 @@ from desk.synth.scenarios import EXPECTED, build_split
 D = Decimal
 
 
-@pytest.mark.parametrize("split", ["dev", "heldout"])
+@pytest.mark.parametrize("split", ["dev", "heldout", "stress"])
 def test_perfect_fields_give_exactly_the_expected_codes(split):
     cases = build_split(split)
     erp = ErpClient(TestClient(create_app(merge_erp(cases))))
@@ -42,7 +42,8 @@ def test_the_two_sets_share_no_vendor_or_invoice():
 
 def test_every_layout_appears_digital_and_scanned():
     for split, layouts in (("dev", 3), ("heldout", 4)):
-        assert len({(c.layout, c.route) for c in build_split(split)}) == layouts * 2
+        groups = {(c.layout, c.route, not c.expected) for c in build_split(split)}
+        assert len(groups) == layouts * 4
 
 
 def clean():
