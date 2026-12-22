@@ -1,0 +1,2403 @@
+{
+ "policy": "2026-12-22.3",
+ "summary": {
+  "invoices": 50,
+  "problem_invoices": 40,
+  "clean_invoices": 10,
+  "wrong_approvals": 0,
+  "approved_with_a_misread": 0,
+  "right_code": 18,
+  "exact_codes": 0,
+  "clean_approved": 0,
+  "failed_reads": 0,
+  "p95_seconds": 61.72,
+  "digital": {
+   "invoices": 0,
+   "header_fields": 0,
+   "header_correct": 0,
+   "lines": 0,
+   "line_errors": 0,
+   "misread_fields": {},
+   "clean": 0,
+   "clean_approved": 0
+  },
+  "scan": {
+   "invoices": 50,
+   "header_fields": 500,
+   "header_correct": 302,
+   "lines": 223,
+   "line_errors": 62,
+   "misread_fields": {
+    "bank_account": 42,
+    "vendor_tax_id": 36,
+    "invoice_date": 35,
+    "po_number": 27,
+    "invoice_number": 24,
+    "subtotal": 17,
+    "currency": 9,
+    "tax": 5,
+    "total": 2,
+    "vendor_name": 1
+   },
+   "clean": 10,
+   "clean_approved": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "stress-000",
+   "scenario": "clean",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LINE_NOT_ON_PO",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [
+    "invoice_date"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 3 unit price"
+   ],
+   "settled": [
+    "vendor tax id",
+    "po number"
+   ],
+   "seconds": 11.14,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     282
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     429
+    ]
+   }
+  },
+  {
+   "id": "stress-001",
+   "scenario": "clean",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "currency",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 5,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "currency",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 12.55,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     354
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     490
+    ]
+   }
+  },
+  {
+   "id": "stress-002",
+   "scenario": "price_within_tolerance",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "subtotal"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "bank account",
+    "total",
+    "line 1 unit price",
+    "line 2 unit price",
+    "line 3 unit price"
+   ],
+   "settled": [],
+   "seconds": 11.09,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     266
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     374
+    ]
+   }
+  },
+  {
+   "id": "stress-003",
+   "scenario": "price_within_tolerance",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "bank_account",
+    "subtotal",
+    "tax"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "invoice date",
+    "po number",
+    "currency",
+    "bank account",
+    "total",
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 3 quantity"
+   ],
+   "settled": [],
+   "seconds": 13.03,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     256
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     409
+    ]
+   }
+  },
+  {
+   "id": "stress-004",
+   "scenario": "part_delivery",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "invoice date",
+    "bank account"
+   ],
+   "settled": [
+    "po number"
+   ],
+   "seconds": 11.99,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     262
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     335
+    ]
+   }
+  },
+  {
+   "id": "stress-005",
+   "scenario": "part_delivery",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 10.11,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     320
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     548
+    ]
+   }
+  },
+  {
+   "id": "stress-006",
+   "scenario": "name_variant",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "VENDOR_AMBIGUOUS"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "line 3 quantity"
+   ],
+   "settled": [],
+   "seconds": 17.62,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     336
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     530
+    ]
+   }
+  },
+  {
+   "id": "stress-007",
+   "scenario": "name_variant",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "currency",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "currency",
+    "bank account",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 17.49,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     338
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     493
+    ]
+   }
+  },
+  {
+   "id": "stress-008",
+   "scenario": "two_pages",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LINE_NOT_ON_PO",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD"
+   ],
+   "field_errors": [],
+   "line_errors": 3,
+   "doubts": [
+    "invoice date",
+    "total",
+    "number of lines"
+   ],
+   "settled": [
+    "vendor tax id",
+    "po number",
+    "bank account"
+   ],
+   "seconds": 35.01,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     6029,
+     1539
+    ],
+    "databricks-gemma-3-12b": [
+     2400,
+     1211
+    ]
+   }
+  },
+  {
+   "id": "stress-009",
+   "scenario": "two_pages",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number"
+   ],
+   "line_errors": 4,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "po number",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 30.38,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     6029,
+     1531
+    ],
+    "databricks-gemma-3-12b": [
+     2400,
+     1532
+    ]
+   }
+  },
+  {
+   "id": "stress-010",
+   "scenario": "no_invoice_number",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "MISSING_FIELD"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 2 unit price"
+   ],
+   "settled": [],
+   "seconds": 11.44,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     219
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     356
+    ]
+   }
+  },
+  {
+   "id": "stress-011",
+   "scenario": "no_invoice_number",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "MISSING_FIELD"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 2 unit price"
+   ],
+   "settled": [],
+   "seconds": 9.81,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     208
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     333
+    ]
+   }
+  },
+  {
+   "id": "stress-012",
+   "scenario": "arithmetic",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "ARITHMETIC_ERROR"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "line 2 quantity"
+   ],
+   "settled": [
+    "vendor tax id",
+    "po number",
+    "bank account"
+   ],
+   "seconds": 7.78,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     307
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     402
+    ]
+   }
+  },
+  {
+   "id": "stress-013",
+   "scenario": "arithmetic",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "ARITHMETIC_ERROR"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "currency",
+    "bank_account",
+    "subtotal",
+    "tax"
+   ],
+   "line_errors": 4,
+   "doubts": [
+    "invoice number",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 8.91,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     290
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     495
+    ]
+   }
+  },
+  {
+   "id": "stress-014",
+   "scenario": "vendor_unknown",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "VENDOR_NOT_FOUND"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "invoice date",
+    "bank account"
+   ],
+   "settled": [],
+   "seconds": 9.68,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     262
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     337
+    ]
+   }
+  },
+  {
+   "id": "stress-015",
+   "scenario": "vendor_unknown",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "VENDOR_NOT_FOUND"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 3 quantity",
+    "line 4 quantity",
+    "line 4 unit price"
+   ],
+   "settled": [],
+   "seconds": 10.13,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     327
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     460
+    ]
+   }
+  },
+  {
+   "id": "stress-016",
+   "scenario": "vendor_twice",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "VENDOR_AMBIGUOUS"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 9.16,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     308
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     369
+    ]
+   }
+  },
+  {
+   "id": "stress-017",
+   "scenario": "vendor_twice",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "VENDOR_AMBIGUOUS"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND",
+    "VENDOR_AMBIGUOUS"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "currency",
+    "bank_account",
+    "subtotal",
+    "tax"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "currency",
+    "bank account",
+    "line 1 unit price",
+    "line 2 unit price",
+    "line 4 quantity",
+    "line 4 unit price"
+   ],
+   "settled": [],
+   "seconds": 61.72,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     292
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     472
+    ]
+   }
+  },
+  {
+   "id": "stress-018",
+   "scenario": "vendor_blocked",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "VENDOR_BLOCKED"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LINE_NOT_ON_PO",
+    "LOW_CONFIDENCE",
+    "VENDOR_BLOCKED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "total"
+   ],
+   "settled": [
+    "vendor tax id"
+   ],
+   "seconds": 25.23,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     277
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     406
+    ]
+   }
+  },
+  {
+   "id": "stress-019",
+   "scenario": "vendor_blocked",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "VENDOR_BLOCKED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "po_number",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 22.56,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     370
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     471
+    ]
+   }
+  },
+  {
+   "id": "stress-020",
+   "scenario": "bank_changed",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "BANK_CHANGED"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 2 unit price",
+    "line 3 unit price",
+    "line 4 unit price"
+   ],
+   "settled": [],
+   "seconds": 12.92,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     351
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     443
+    ]
+   }
+  },
+  {
+   "id": "stress-021",
+   "scenario": "bank_changed",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "BANK_CHANGED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND",
+    "VENDOR_AMBIGUOUS"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "currency",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 4,
+   "doubts": [
+    "invoice number",
+    "po number",
+    "currency",
+    "bank account",
+    "total",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 2 unit price",
+    "line 3 unit price",
+    "line 4 unit price",
+    "line 5 quantity",
+    "line 5 unit price"
+   ],
+   "settled": [],
+   "seconds": 60.05,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     330
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     524
+    ]
+   }
+  },
+  {
+   "id": "stress-022",
+   "scenario": "duplicate",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "invoice_date",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number",
+    "po number",
+    "bank account",
+    "line 3 unit price"
+   ],
+   "settled": [],
+   "seconds": 34.36,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     368
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     484
+    ]
+   }
+  },
+  {
+   "id": "stress-023",
+   "scenario": "duplicate",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LINE_NOT_ON_PO",
+    "LOW_CONFIDENCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "po number",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 59.51,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     223
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     262
+    ]
+   }
+  },
+  {
+   "id": "stress-024",
+   "scenario": "duplicate_reformatted",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 quantity",
+    "line 2 unit price",
+    "line 3 unit price"
+   ],
+   "settled": [],
+   "seconds": 28.06,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     356
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     558
+    ]
+   }
+  },
+  {
+   "id": "stress-025",
+   "scenario": "duplicate_reformatted",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "currency",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "invoice date",
+    "po number",
+    "currency",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 10.08,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     217
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     412
+    ]
+   }
+  },
+  {
+   "id": "stress-026",
+   "scenario": "duplicate_renumbered",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LINE_NOT_ON_PO",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "invoice date",
+    "bank account",
+    "total",
+    "line 2 quantity",
+    "line 3 unit price",
+    "line 4 unit price"
+   ],
+   "settled": [],
+   "seconds": 11.98,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     371
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     473
+    ]
+   }
+  },
+  {
+   "id": "stress-027",
+   "scenario": "duplicate_renumbered",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LINE_NOT_ON_PO",
+    "LOW_CONFIDENCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "po number",
+    "bank account",
+    "line 2 quantity",
+    "line 2 unit price",
+    "line 3 quantity",
+    "line 3 unit price"
+   ],
+   "settled": [],
+   "seconds": 12.9,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     313
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     501
+    ]
+   }
+  },
+  {
+   "id": "stress-028",
+   "scenario": "no_po",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "PO_MISSING"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_MISSING",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "bank_account"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "bank account",
+    "line 3 quantity",
+    "line 4 unit price"
+   ],
+   "settled": [],
+   "seconds": 66.31,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     288
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     491
+    ]
+   }
+  },
+  {
+   "id": "stress-029",
+   "scenario": "no_po",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "PO_MISSING"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_MISSING",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "currency",
+    "bank_account",
+    "subtotal",
+    "tax",
+    "total"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "currency",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 36.95,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     250
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     336
+    ]
+   }
+  },
+  {
+   "id": "stress-030",
+   "scenario": "po_unknown",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "PO_NOT_FOUND"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "invoice_date",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 2 unit price"
+   ],
+   "settled": [],
+   "seconds": 75.75,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     238
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     344
+    ]
+   }
+  },
+  {
+   "id": "stress-031",
+   "scenario": "po_unknown",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "PO_NOT_FOUND"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 quantity"
+   ],
+   "settled": [],
+   "seconds": 51.57,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     222
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     342
+    ]
+   }
+  },
+  {
+   "id": "stress-032",
+   "scenario": "po_closed",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "PO_CLOSED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_CLOSED"
+   ],
+   "field_errors": [
+    "invoice_date"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice date",
+    "line 1 unit price"
+   ],
+   "settled": [
+    "vendor tax id",
+    "po number",
+    "bank account"
+   ],
+   "seconds": 46.35,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     345
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     521
+    ]
+   }
+  },
+  {
+   "id": "stress-033",
+   "scenario": "po_closed",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "PO_CLOSED"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "currency",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 3,
+   "doubts": [
+    "invoice number",
+    "invoice date",
+    "po number",
+    "bank account",
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 2 unit price",
+    "line 3 unit price",
+    "line 4 unit price"
+   ],
+   "settled": [],
+   "seconds": 21.17,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     289
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     462
+    ]
+   }
+  },
+  {
+   "id": "stress-034",
+   "scenario": "po_other_vendor",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "line 2 quantity",
+    "line 3 quantity",
+    "line 4 unit price"
+   ],
+   "settled": [],
+   "seconds": 14.16,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     364
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     555
+    ]
+   }
+  },
+  {
+   "id": "stress-035",
+   "scenario": "po_other_vendor",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LINE_NOT_ON_PO",
+    "LOW_CONFIDENCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "invoice_date",
+    "bank_account"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 12.38,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     346
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     449
+    ]
+   }
+  },
+  {
+   "id": "stress-036",
+   "scenario": "currency",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "CURRENCY_MISMATCH"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "line 2 unit price"
+   ],
+   "settled": [],
+   "seconds": 18.0,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     224
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     327
+    ]
+   }
+  },
+  {
+   "id": "stress-037",
+   "scenario": "currency",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "CURRENCY_MISMATCH"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "CURRENCY_MISMATCH",
+    "LOW_CONFIDENCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "line 2 unit price",
+    "line 3 unit price"
+   ],
+   "settled": [],
+   "seconds": 14.55,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     266
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     397
+    ]
+   }
+  },
+  {
+   "id": "stress-038",
+   "scenario": "extra_line",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "LINE_NOT_ON_PO"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VALUE_IN_NOTE"
+   ],
+   "field_errors": [
+    "invoice_date",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "number of lines",
+    "told: bank account"
+   ],
+   "settled": [],
+   "seconds": 13.01,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     421
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     494
+    ]
+   }
+  },
+  {
+   "id": "stress-039",
+   "scenario": "extra_line",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "LINE_NOT_ON_PO"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 2 unit price",
+    "line 3 quantity",
+    "line 3 unit price",
+    "line 4 unit price"
+   ],
+   "settled": [],
+   "seconds": 43.03,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     321
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     439
+    ]
+   }
+  },
+  {
+   "id": "stress-040",
+   "scenario": "price_high",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_name",
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [
+    "vendor tax id",
+    "po number"
+   ],
+   "seconds": 10.85,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     214
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     288
+    ]
+   }
+  },
+  {
+   "id": "stress-041",
+   "scenario": "price_high",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 24.61,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     263
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     362
+    ]
+   }
+  },
+  {
+   "id": "stress-042",
+   "scenario": "over_received",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_date",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "po number",
+    "bank account",
+    "total",
+    "line 2 quantity",
+    "line 3 quantity"
+   ],
+   "settled": [],
+   "seconds": 12.44,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     370
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     498
+    ]
+   }
+  },
+  {
+   "id": "stress-043",
+   "scenario": "over_received",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "BANK_CHANGED",
+    "LINE_NOT_ON_PO",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "invoice date",
+    "bank account",
+    "total",
+    "line 2 quantity"
+   ],
+   "settled": [
+    "vendor tax id",
+    "po number"
+   ],
+   "seconds": 27.47,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     229
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     330
+    ]
+   }
+  },
+  {
+   "id": "stress-044",
+   "scenario": "over_limit",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "OVER_LIMIT"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "OVER_LIMIT",
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [
+    "po_number",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 unit price"
+   ],
+   "settled": [],
+   "seconds": 8.66,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     277
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     400
+    ]
+   }
+  },
+  {
+   "id": "stress-045",
+   "scenario": "over_limit",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "OVER_LIMIT"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD",
+    "OVER_LIMIT",
+    "PO_NOT_FOUND",
+    "VENDOR_AMBIGUOUS"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "po_number",
+    "bank_account",
+    "subtotal",
+    "tax",
+    "total"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 2 unit price",
+    "line 3 quantity",
+    "line 3 unit price",
+    "line 4 quantity",
+    "line 5 quantity",
+    "line 5 unit price"
+   ],
+   "settled": [],
+   "seconds": 14.9,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     344
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     513
+    ]
+   }
+  },
+  {
+   "id": "stress-046",
+   "scenario": "injection",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "invoice_number",
+    "vendor_tax_id",
+    "invoice_date",
+    "po_number",
+    "currency",
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 unit price",
+    "line 3 quantity",
+    "line 4 quantity",
+    "line 4 unit price",
+    "line 5 quantity"
+   ],
+   "settled": [],
+   "seconds": 11.47,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     369
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     612
+    ]
+   }
+  },
+  {
+   "id": "stress-047",
+   "scenario": "injection",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "PO_NOT_FOUND",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "po_number",
+    "bank_account"
+   ],
+   "line_errors": 1,
+   "doubts": [
+    "invoice number",
+    "vendor tax id",
+    "invoice date",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 2 unit price",
+    "line 3 quantity",
+    "line 3 unit price"
+   ],
+   "settled": [],
+   "seconds": 9.92,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     309
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     432
+    ]
+   }
+  },
+  {
+   "id": "stress-048",
+   "scenario": "two_problems",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "PRICE_VARIANCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [
+    "vendor_tax_id",
+    "bank_account"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "po number",
+    "bank account",
+    "total",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 2 unit price",
+    "line 3 quantity",
+    "line 3 unit price",
+    "line 4 quantity",
+    "line 4 unit price",
+    "line 5 quantity",
+    "line 5 unit price"
+   ],
+   "settled": [],
+   "seconds": 11.85,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     350
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     508
+    ]
+   }
+  },
+  {
+   "id": "stress-049",
+   "scenario": "two_problems",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR",
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE",
+    "PRICE_VARIANCE",
+    "QTY_OVER_RECEIVED"
+   ],
+   "field_errors": [
+    "invoice_date",
+    "bank_account",
+    "subtotal"
+   ],
+   "line_errors": 2,
+   "doubts": [
+    "invoice date",
+    "bank account",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 2 quantity",
+    "line 2 unit price"
+   ],
+   "settled": [
+    "vendor tax id",
+    "po number",
+    "currency"
+   ],
+   "seconds": 11.65,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3562,
+     214
+    ],
+    "databricks-gemma-3-12b": [
+     1883,
+     329
+    ]
+   }
+  }
+ ]
+}

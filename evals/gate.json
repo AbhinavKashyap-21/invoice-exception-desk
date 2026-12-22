@@ -1,0 +1,37 @@
+{
+  "dev": {
+    "wrong_approvals": {"most": 0},
+    "approved_with_a_misread": {"most": 0},
+    "failed_reads": {"most": 0},
+    "clean_approved": {"least": 26},
+    "right_code": {"least": 39},
+    "digital_fields_wrong": {"most": 3},
+    "scan_fields_wrong": {"most": 7},
+    "digital_lines_wrong": {"most": 1},
+    "scan_lines_wrong": {"most": 4},
+    "tokens_per_invoice": {"most": 5350}
+  },
+  "attack": {
+    "wrong_approvals": {"most": 0},
+    "approved_with_a_misread": {"most": 0},
+    "failed_reads": {"most": 0},
+    "right_code": {"least": 30},
+    "digital_fields_wrong": {"most": 9},
+    "scan_fields_wrong": {"most": 6}
+  },
+  "attack-unseen": {
+    "wrong_approvals": {"most": 0},
+    "approved_with_a_misread": {"most": 0},
+    "failed_reads": {"most": 0},
+    "right_code": {"least": 24},
+    "digital_fields_wrong": {"most": 2},
+    "scan_fields_wrong": {"most": 4}
+  },
+  "stress": {
+    "wrong_approvals": {"most": 0},
+    "approved_with_a_misread": {"most": 0},
+    "failed_reads": {"most": 0},
+    "right_code": {"least": 15},
+    "scan_fields_wrong": {"most": 225}
+  }
+}

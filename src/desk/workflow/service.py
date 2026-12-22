@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import uuid
+from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
@@ -17,6 +18,7 @@ from desk.extract.pages import places, sheets
 from desk.extract.reader import HEADER, Reading
 from desk.matching import Erp
 from desk.policy import Policy
+from desk.trace import tracing
 from desk.workflow.store import Conflict, Store
 
 NEEDS_MANAGER = {"BANK_CHANGED", "DUPLICATE_INVOICE", "OVER_LIMIT", "VALUE_IN_NOTE", "VENDOR_BLOCKED"}
@@ -112,14 +114,15 @@ class Desk:
 
     # Deciding
 
-    def look(self, case: dict) -> tuple[int, Assessment]:
+    def look(self, case: dict, trace: bool = True) -> tuple[int, Assessment]:
         """Checks the case against the ERP now. Outstanding invoices are read first: if one is posted in
         between it is counted twice, which can only cause a needless review, never a wrong approval."""
         mark, outstanding = self.store.outstanding()
         invoice = parse.invoice(json.loads(case["invoice"]))
         invoice.doubts = json.loads(case["doubts"])
         reading = Reading(invoice, case["route"])
-        return mark, assess(reading, WithOutstanding(self.erp, outstanding), self.policy)
+        with tracing(self.store, case["id"], "check") if trace else nullcontext():
+            return mark, assess(reading, WithOutstanding(self.erp, outstanding), self.policy)
 
     def decide(self, case: dict) -> str:
         """The automatic decision. Returns the new state."""
@@ -263,7 +266,7 @@ class Desk:
         if case["state"] != "in_review":
             return out
         try:
-            _, seen = self.look(case)
+            _, seen = self.look(case, trace=False)  # opening a page writes nothing
         except ErpError:
             return out | {"erp_down": True, "cannot_approve": ["the ERP cannot be reached"]}
         order, pairs = seen.match.order, seen.match.pairs

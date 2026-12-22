@@ -1,12 +1,15 @@
-"""Commands: `python -m desk demo`, `worker`, `send FILE...` and `add-user NAME ROLE`."""
+"""Commands: `python -m desk demo`, `worker`, `send FILE...`, `add-user NAME ROLE`, `numbers` and `check`."""
 
 import argparse
+import json
 import logging
+import sys
 from pathlib import Path
 
 from desk.extract.reader import InvoiceReader
 from desk.settings import make_desk, make_store
 from desk.workflow.access import ROLES, add_user
+from desk.workflow.metrics import alerts, numbers, prices_from_env
 from desk.workflow.worker import Worker
 
 
@@ -21,7 +24,19 @@ def main() -> None:
     user = commands.add_parser("add-user", help="create a person, or replace their role and token")
     user.add_argument("name")
     user.add_argument("role", choices=ROLES)
+    count = commands.add_parser("numbers", help="what was approved, stopped, corrected and spent")
+    count.add_argument("--days", type=float, default=30)
+    commands.add_parser(
+        "check", help="print alerts, and end with 1 if there are any; run it from a scheduler"
+    )
     args = parser.parse_args()
+    if args.command == "numbers":
+        print(json.dumps(numbers(make_store(), args.days, prices_from_env()), indent=1))
+        return
+    if args.command == "check":
+        found = alerts(make_store())
+        print("\n".join(found) or "nothing to report")
+        sys.exit(bool(found))
     if args.command == "add-user":
         print("Token, shown only once:", add_user(make_store(), args.name, args.role))
         return

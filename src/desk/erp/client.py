@@ -18,6 +18,7 @@ from desk.domain import (
     norm_invoice_number,
 )
 from desk.matching import Match
+from desk.trace import Span, span
 
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
@@ -55,10 +56,14 @@ class ErpClient:
     def _send(self, method: str, path: str, **kwargs) -> httpx.Response:
         """Retries, behind a circuit breaker: after `trip_after` requests in a row fail every retry, no
         call is made for `open_seconds`. The next call after that is the test of whether the ERP is back."""
-        if self.clock() < self.open_until:
-            raise ErpError("the ERP is down; calls are paused")
+        with span("erp", f"{method} /{path.split('/')[1]}") as call:
+            if self.clock() < self.open_until:
+                raise ErpError("the ERP is down; calls are paused")
+            return self._guarded(call, method, path, **kwargs)
+
+    def _guarded(self, call: Span, method: str, path: str, **kwargs) -> httpx.Response:
         try:
-            response = self._retry(method, path, **kwargs)
+            response = self._retry(call, method, path, **kwargs)
         except ErpError:
             self.failures += 1
             if self.failures >= self.trip_after:
@@ -67,16 +72,19 @@ class ErpClient:
         self.failures = 0
         return response
 
-    def _retry(self, method: str, path: str, **kwargs) -> httpx.Response:
+    def _retry(self, call: Span, method: str, path: str, **kwargs) -> httpx.Response:
         problem = ""
         for attempt in range(self.attempts):
             wait = random.uniform(0, min(20, 0.5 * 2**attempt))  # full jitter
+            call.attempts += 1
             try:
                 response = self.http.request(method, path, **kwargs)
             except httpx.TransportError as error:  # timeouts and dropped connections
                 problem = type(error).__name__
             else:
                 if response.status_code not in RETRY_STATUS:
+                    if response.is_error:
+                        call.problem = f"HTTP {response.status_code}"
                     return response
                 problem = f"HTTP {response.status_code}"
                 asked = response.headers.get("Retry-After", "")

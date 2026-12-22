@@ -14,6 +14,7 @@ from desk import parse
 from desk.erp.client import ErpError, ErpRefused
 from desk.extract.pages import prepare
 from desk.extract.reader import MAX_PAGES, PROMPT_VERSION, UnreadableDocument
+from desk.trace import tracing
 from desk.workflow.service import CannotApprove, Desk
 from desk.workflow.store import Conflict
 
@@ -61,7 +62,8 @@ class Worker:
     def _read(self, case: dict) -> None:
         self._picture(case)
         try:
-            reading = self.reader.read(self.desk.file(case))
+            with tracing(self.store, case["id"], "read"):
+                reading = self.reader.read(self.desk.file(case))
         except UnreadableDocument as error:
             return self._fail(case, str(error))
         except Exception as error:  # model down, or a file that breaks the parser
@@ -129,7 +131,8 @@ class Worker:
             return False
         self.checkpoint("posting_claimed")
         try:
-            erp_id = self.desk.erp.send_posting(item["key"], json.loads(item["body"]))
+            with tracing(self.store, item["case_id"], "post"):
+                erp_id = self.desk.erp.send_posting(item["key"], json.loads(item["body"]))
         except ErpRefused as error:  # nothing was saved there, so a person can take over
             self._close(item, "refused", "in_review", "posting_refused", problem=str(error))
         except ErpError as error:

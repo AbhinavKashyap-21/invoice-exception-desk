@@ -1161,7 +1161,8 @@
    "routed": "scan",
    "outcome": "review",
    "codes": [
-    "LOW_CONFIDENCE"
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD"
    ],
    "field_errors": [
     "bank_account"

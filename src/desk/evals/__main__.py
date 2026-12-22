@@ -20,8 +20,9 @@ from desk.assess import assess
 from desk.domain import Invoice, norm_id
 from desk.erp.client import ErpClient
 from desk.erp.server import create_app
+from desk.evals.recordings import Recorder, save
 from desk.extract.llm import Model, ModelError
-from desk.extract.reader import HEADER, PROMPT_VERSION, InvoiceReader
+from desk.extract.reader import HEADER, SYSTEM, InvoiceReader, fingerprint
 from desk.policy import Policy
 from desk.synth.__main__ import SETS
 
@@ -143,27 +144,52 @@ def report(name: str, s: dict, rows: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def load_cases(split: str) -> list[dict]:
+    return json.loads((Path("data") / split / "labels.json").read_text(encoding="utf-8"))
+
+
+def evaluate(split: str, cases: list[dict], make, system: str = SYSTEM, workers: int = 8) -> list[dict]:
+    """Scores every case. `make(case, model_name)` gives the model that reads it."""
+    folder = Path("data") / split
+    http: httpx.Client = TestClient(create_app(json.loads((folder / "erp.json").read_text(encoding="utf-8"))))
+    erp = ErpClient(http)
+
+    def one(case: dict) -> dict:
+        return score_case(case, folder, InvoiceReader(lambda name: make(case, name), system), erp)
+
+    with ThreadPoolExecutor(workers) as pool:
+        return list(pool.map(one, cases))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=SETS, default="dev")
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--prompt", type=Path, help="a prompt to try in place of the one in use")
+    parser.add_argument(
+        "--record", type=Path, nargs="?", const=Path("evals/recordings"), help="save the answers for the gate"
+    )
     args = parser.parse_args()
-    folder = Path("data") / args.split
-    cases = json.loads((folder / "labels.json").read_text(encoding="utf-8"))
-    http: httpx.Client = TestClient(create_app(json.loads((folder / "erp.json").read_text(encoding="utf-8"))))
-    reader, erp = InvoiceReader(lambda name: Model(name, cache=Path("data/cache"))), ErpClient(http)
-    start = time.monotonic()
-    with ThreadPoolExecutor(args.workers) as pool:
-        rows = list(pool.map(lambda c: score_case(c, folder, reader, erp), cases))
+    system = args.prompt.read_text(encoding="utf-8") if args.prompt else SYSTEM
+    start, kept = time.monotonic(), []
+
+    def make(case: dict, name: str):
+        model = Model(name, cache=Path("data/cache"))
+        return Recorder(model, case, kept) if args.record else model
+
+    rows = evaluate(args.split, load_cases(args.split), make, system, args.workers)
+    if args.record:
+        save(args.record / f"{args.split}.jsonl", fingerprint(system), kept)
     summary = summarise(rows)
     out = Path("evals/reports")
     out.mkdir(parents=True, exist_ok=True)
-    name = f"{date.today()}-{args.split}-{PROMPT_VERSION}"
+    name = f"{date.today()}-{args.split}-{fingerprint(system)}"
     text = report(name, summary, rows)
-    (out / f"{name}.md").write_text(text, encoding="utf-8")
-    full = {"policy": Policy().version, "summary": summary, "rows": rows}
-    (out / f"{name}.json").write_text(json.dumps(full, indent=1), encoding="utf-8")
-    print(text, f"\n{time.monotonic() - start:.0f} s, saved to {out / name}.md")
+    if not args.prompt:  # a trial is printed, not kept
+        (out / f"{name}.md").write_text(text, encoding="utf-8")
+        full = {"policy": Policy().version, "summary": summary, "rows": rows}
+        (out / f"{name}.json").write_text(json.dumps(full, indent=1), encoding="utf-8")
+    print(text, f"\n{time.monotonic() - start:.0f} s")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import json
 import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -107,7 +108,11 @@ class InvoiceReader:
         content = [{"type": "text", "text": SCAN_ASK}]
         content += [{"type": "image_url", "image_url": {"url": image}} for image in images]
         with ThreadPoolExecutor(2) as pool:
-            replies = list(pool.map(lambda m: m.ask(content, SCHEMA, self.system), self.scan_models))
+            # Each thread gets a copy of the context, so its call lands in this case's trace.
+            asked = [
+                pool.submit(copy_context().run, m.ask, content, SCHEMA, self.system) for m in self.scan_models
+            ]
+            replies = [a.result() for a in asked]
         first, second = (parse.invoice(r.data) for r in replies)
         notes = [str(x) for r in replies for k in ("remarks", "other_values") for x in r.data.get(k) or []]
         first.doubts = disputed(first, second) + told(first, notes)

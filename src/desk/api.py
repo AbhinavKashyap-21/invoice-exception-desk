@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from desk.erp.client import ErpError
 from desk.extract.reader import MAX_BYTES
 from desk.workflow.access import ROLES, find_user
+from desk.workflow.metrics import numbers, prices_from_env
 from desk.workflow.service import CannotApprove, Desk, NotAllowed, User
 from desk.workflow.store import MOVES, Conflict
 
@@ -39,6 +40,7 @@ class Retry(BaseModel):
 
 def create_app(desk: Desk) -> FastAPI:
     app, store = FastAPI(title="Invoice Exception Desk", redoc_url=None), desk.store
+    prices = prices_from_env()
 
     def may(permission: str):
         def check(authorization: str = Header("")) -> User:
@@ -161,6 +163,15 @@ def create_app(desk: Desk) -> FastAPI:
     def audit(case_id: int, user: Annotated[User, may("audit")]) -> list[dict]:
         rows = store.rows("SELECT * FROM audit_events WHERE case_id = ? ORDER BY id", case_id)
         return [r | {"detail": json.loads(r["detail"])} for r in rows]
+
+    @app.get("/cases/{case_id}/trace")
+    def trace(case_id: int, user: Annotated[User, may("view")]) -> list[dict]:
+        """Each model and ERP call made for the case, oldest first."""
+        return store.rows("SELECT * FROM spans WHERE case_id = ? ORDER BY started, id", get(case_id)["id"])
+
+    @app.get("/numbers")
+    def watch(user: Annotated[User, may("view")], days: Annotated[float, Query(gt=0, le=366)] = 30) -> dict:
+        return numbers(store, days, prices)
 
     @app.get("/audit/check")
     def audit_check(user: Annotated[User, may("audit")]) -> dict:

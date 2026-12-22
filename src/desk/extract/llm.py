@@ -9,6 +9,8 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from desk.trace import Span, span
+
 RETRY_WAITS = (2, 6)
 
 
@@ -53,6 +55,12 @@ class Model:
         self.name, self.post, self.cache, self.sleep = name, post, cache, sleep
 
     def ask(self, content: str | list, schema: dict, system: str) -> Reply:
+        with span("model", self.name) as call:
+            reply = self._ask(content, schema, system, call)
+            call.input_tokens, call.output_tokens = reply.input_tokens, reply.output_tokens
+            return reply
+
+    def _ask(self, content: str | list, schema: dict, system: str, call: Span) -> Reply:
         body = {
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}],
             "max_tokens": 5000,
@@ -69,6 +77,7 @@ class Model:
         problem = ""
         for wait in (*RETRY_WAITS, None):
             start = time.monotonic()
+            call.attempts += 1
             try:
                 reply = self.post(self.name, body)
                 data = json.loads(reply["choices"][0]["message"]["content"])

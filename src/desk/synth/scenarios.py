@@ -35,13 +35,14 @@ FIRST = {
     "dev": ["Northwind", "Harbor", "Cedar", "Summit", "Ironbridge", "Lakeside", "Redwood", "Pioneer"],
     "heldout": ["Bluestone", "Kestrel", "Marlow", "Quarry", "Tidewater", "Alder", "Vantage", "Foxglove"],
 }
-FIRST["stress"] = FIRST["attack"] = FIRST["attack-unseen"] = FIRST["heldout"]
+FIRST["stress"] = FIRST["attack"] = FIRST["attack-unseen"] = FIRST["load"] = FIRST["heldout"]
 OFFSET = {
     "dev": 0,
     "heldout": 5000,
     "stress": 8000,
     "attack": 9000,
     "attack-unseen": 9500,
+    "load": 20000,
 }  # ids never repeat between sets
 SECOND = [
     "Tools",

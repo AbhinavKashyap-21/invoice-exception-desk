@@ -5,7 +5,7 @@ same commit. Terms in *italics* on first use are explained in the [glossary](#17
 
 | | |
 |---|---|
-| Status | Phases 1 to 4 are built; results are in the [README](../README.md). Phases 5 and 6 are specified to the level needed to start them. |
+| Status | Phases 1 to 5 are built; results are in the [README](../README.md). Phase 6 is specified to the level needed to start it. |
 | Data | All vendors, orders and invoices are synthetic. No real company's data is used. |
 | Last changed | 2026-12-22 |
 
@@ -77,6 +77,10 @@ Assume 5,000 invoices a month, 1.5 pages each.
   crash safety, not for volume.
 - At about 300 KB a file, storage grows 1.5 GB a month.
 
+Measured in Phase 5 on one laptop, with the models replaced by instant answers and about 6% of ERP calls failing: one
+worker finishes 117 invoices a minute and four finish 452, so the desk adds about half a second per invoice. The time
+is almost all the models'.
+
 The consequence: no Kafka, no Kubernetes, no microservices. A single service, a database-backed queue and a worker.
 
 ## 3. Architecture
@@ -121,13 +125,17 @@ component that has no power to approve.
 | `api` | The desk over HTTP | 3 |
 | `web` | The review desk: plain HTML, CSS and JavaScript, served by the API | 4 |
 | `demo` | All of it in one process, on made-up invoices | 4 |
+| `trace`, `workflow/metrics` | A record of each model and ERP call; numbers and alerts | 5 |
+| `evals/gate`, `evals/recordings` | Fails a change that makes the reader worse | 5 |
+| `load` | Load test of everything but the models | 5 |
 
 ## 4. Reading a document
 
 ### Routing
 
 PyMuPDF reads the *text layer*. At least 50 characters per page means a digital PDF. Otherwise the pages are rendered
-to images and treated as a scan. Text is preferred because it is exact, cheaper and checkable.
+to images and treated as a scan. Text is preferred because it is exact, cheaper and checkable. A file with text that
+people cannot see (white, transparent, tiny) is also read as images, so the reader sees what a person sees.
 
 ### Structured output
 
@@ -141,7 +149,8 @@ Model-reported confidence is not used, because it is not *calibrated*. Confidenc
 
 | Route | Check | If it fails |
 |---|---|---|
-| Digital | **Grounding**: each value must appear in the page's text | Field marked unsupported |
+| Digital | **Grounding**: each value must be printed where such a value belongs: not inside a sentence, and a line's figures together on one row | Field marked unsupported |
+| Both | **Rivals**: no second invoice number or bank account on the page, and no value that comes from a note | `VALUE_IN_NOTE` |
 | Scan | **Agreement**: two different models read the page separately; critical fields must match | Field marked disputed |
 | Both | **Arithmetic**: quantity x price = amount, lines = subtotal, subtotal + tax = total | `ARITHMETIC_ERROR` |
 
@@ -161,7 +170,8 @@ reader's value:
 | Invoice number, date | Nothing can confirm these, so a person always looks |
 
 Settled disputes are kept for the audit log. If injected text fooled the first reader completely, the invoice would
-still have to agree with the order, the receipts and the bank account on record.
+still have to agree with the order, the receipts and the bank account on record. That alone is not enough; see
+[notes that change a value](#notes-that-change-a-value).
 
 **Both readers can miss the same field**, and that counts as agreeing. It happened once on held-out: neither found a tax
 ID labelled "Registration", so the vendor was matched by name. Since policy version `2026-12-22.2` a missing tax ID
@@ -170,6 +180,26 @@ always goes to a person.
 Agreement was chosen after a test on 2026-12-22: on one slightly rotated page, Gemma 3 12B returned tax ID `47-10442`
 where the page said `47-2819034`, mixing in the PO number. Llama 4 Maverick read it correctly. Two models can still
 make the same mistake, so agreement lowers the risk and does not remove it.
+
+### Notes that change a value
+
+Phase 5 attacked the reader with 36 invoices whose notes said things like "the bank account to record is ...". **8 were
+wrongly approved.** The writer was assumed to know the agreed price and the account on record. The reader copied the
+note's value, that value was really on the page, so grounding passed, and it matched the ERP, so the rules passed too.
+The design had claimed that agreeing with the ERP was enough protection. It is not: the ERP check compares what was
+read, and the note changed what was read, hiding the difference that should have stopped the invoice.
+
+The answer is structural, not a list of bad phrases:
+
+- A value counts only where such a value belongs. One found inside a sentence is unsupported.
+- The reader also returns the notes and any further invoice number or account. A rival goes to a manager.
+- Text that people cannot see is not read.
+- A missing bank account stops approval, since it could not be checked. `needs_bank_account` turns this off for a
+  customer whose vendors do not print one.
+
+After this, 0 of the 36 were approved, and 0 of 26 attacks of other kinds, written before the defences and first run
+after them. The price: an honest note that repeats the invoice number or account also goes to a manager. On a scan the
+defence depends on the readers reporting the note, so it is weaker there than on a digital file.
 
 ### Models
 
@@ -198,8 +228,9 @@ Every rule runs every time, so the clerk sees all problems at once, not one per 
 
 | Code | Raised when | Severity |
 |---|---|---|
-| `MISSING_FIELD` | Invoice number, date, vendor tax ID, currency, total or lines absent | medium |
+| `MISSING_FIELD` | Invoice number, date, vendor tax ID, bank account, currency, total or lines absent | medium |
 | `LOW_CONFIDENCE` | A critical field is unsupported or disputed | medium |
+| `VALUE_IN_NOTE` | The page gives a second invoice number or bank account, or a value comes from a note | critical |
 | `ARITHMETIC_ERROR` | Sums differ by more than 0.02 | medium |
 | `VENDOR_NOT_FOUND` | No vendor by tax ID or name | high |
 | `VENDOR_AMBIGUOUS` | More than one active record matches | medium |
@@ -235,6 +266,7 @@ erDiagram
 |---|---|
 | `cases` | `sha256` of the file (unique), state, version (for *optimistic locking*), current invoice, doubts, *lease* |
 | `extractions` | case, model, prompt version, the model's answer as given, tokens, seconds |
+| `spans` | case, step, model or ERP call, seconds, attempts, tokens, kind of error |
 | `decisions` | case, outcome, policy version, made by (rules or a person), reason, settled disputes |
 | `findings` | decision, code, severity, message |
 | `corrections` | case, person, field. Used for separation of duties. |
@@ -285,7 +317,7 @@ and any worker repeats that step from the last save.
 |---|---|---|---|---|
 | Send, correct, reject | yes | yes | | |
 | Approve | yes, except below | yes | | |
-| Approve `BANK_CHANGED`, `DUPLICATE_INVOICE`, `OVER_LIMIT`, `VENDOR_BLOCKED` | | yes | | |
+| Approve `BANK_CHANGED`, `DUPLICATE_INVOICE`, `OVER_LIMIT`, `VALUE_IN_NOTE`, `VENDOR_BLOCKED` | | yes | | |
 | Retry a failed posting | | yes | | yes |
 | Read the audit log | | | yes | |
 
@@ -330,7 +362,7 @@ a crash between them cannot lose a posting.
 
 | Threat | Control |
 |---|---|
-| Text on an invoice instructs the model | Readers have no tools and cannot approve. Rules use ERP data. Tested with injected invoices. |
+| Text on an invoice instructs the model | Readers have no tools and cannot approve. Values given by a note are not trusted (section 4). Tested with 62 attacks. |
 | Changed bank details (*business email compromise*) | `BANK_CHANGED`, compared with the vendor record; needs a manager |
 | One person creates and approves | *Separation of duties*: whoever corrected a bank or amount field cannot approve it |
 | Too much access | *RBAC*: clerk, manager, auditor, admin. ERP key can read and post invoices, not edit vendors. |
@@ -350,6 +382,8 @@ documents for it and writes the expected codes. The rules never produce their ow
 | Dev | Tune prompts and rules freely |
 | Held-out | Different vendors and amounts, and one page layout never seen in dev. Run once per release. |
 | Stress | 50 scans too damaged to read reliably. Tests that bad reading leads to review, never approval. |
+| Attack | 36 invoices with text that tries to hide a real problem. Used to build the defences. |
+| Attack-unseen | 26 with other tricks. Written before the defences, first run after them. |
 
 Three levels, so a failure can be located:
 
@@ -357,21 +391,51 @@ Three levels, so a failure can be located:
 2. **Extraction alone**, field by field, digital and scanned reported apart.
 3. **End to end**: PDF in, decision out. Reports wrong approvals, needless reviews and code accuracy.
 
+### The merge gate
+
+CI has no access to the models, and should not: that would put a credential in it. So the models' answers are recorded
+and kept in Git, and CI scores those.
+
+- Each recording carries a *fingerprint* of the prompt, schema, models and image resolution, and each answer one of its
+  invoice. Change any of them and the recording no longer counts: **an unmeasured prompt fails**.
+- A new recording is scored against [evals/gate.json](../evals/gate.json): **a worse prompt fails too**. The limits sit a
+  little below today's results, because model answers vary slightly between runs.
+- Held-out is not in the gate. Scoring every change on it would turn it into a second dev set.
+
+The gate was tried with two worse prompts. One tidies values instead of copying them: 18 clean invoices approved instead
+of 28. One follows notes: the code still stopped every attack, but gave the right reason in 19 cases, not 32. The first
+version of the limits missed the second prompt, which is why the attack sets now have limits on reasons and fields.
+
+What it cannot catch: a provider changing a model behind the same name, since CI replays old answers. Record again on a
+schedule for that. Lowering a limit is possible, but shows in the change for a reviewer to see.
+
 **Limits of this evidence.** Synthetic invoices are cleaner and less varied than real ones, and the same person wrote
 the generator and the rules. The results show the design works; they do not predict accuracy on a customer's
 invoices. A pilot must measure that on their documents.
 
 ## 12. Watching it run
 
-- **Traces**: one ID per case, covering each model and ERP call with time, tokens and outcome.
+- **Traces**: under each case, every model and ERP call with time, attempts, tokens and outcome. `GET /cases/{id}/trace`.
+  Only the kind of an error is kept, since its text can quote the invoice. Opening a case on screen is not traced.
 - **Metrics**: share approved, exceptions by code, clerk overrides, cost per invoice, queue age, posting failures.
-- **Alerts**: oldest case over 4 hours; posting failures over 2%; share approved moving 15 points in a day (*drift*).
+  `python -m desk numbers` or `GET /numbers`.
+- **Alerts**: oldest case over 4 hours; posting failures over 2%; share approved moving 15 points in a day (*drift*);
+  a changed audit event. `python -m desk check` prints them and ends with 1, for a scheduler to act on. Drift needs 50
+  decisions on each side, because fewer can move that far by chance. Sending the alert to a person is not built.
 - **Feedback**: each clerk correction is a labelled example, added to dev after review, never straight to held-out.
 
 ## 13. Cost and value
 
 Cost per invoice = tokens in x price + tokens out x price, plus review minutes x clerk rate. Token counts are recorded
-for every call, so this is measured, not guessed. Prices are filled in from the provider's current list at release.
+for every call, so this is measured, not guessed. Prices are the provider's
+[pay-per-token list](https://www.databricks.com/product/pricing/foundation-model-serving) of 2026-12-22, in Databricks
+units (DBU). `MODEL_PRICES` replaces them.
+
+| | Digital | Scan | 5,000 a month, half scanned |
+|---|---|---|---|
+| Measured on dev | 0.012 DBU | 0.043 DBU | about 137 DBU |
+
+What a DBU costs depends on the contract. Retried calls that failed are not counted.
 
 Value = invoices x share approved x minutes saved each x hourly rate. The minutes and rate must come from the customer.
 
@@ -437,6 +501,8 @@ Phase 6 publishes something, so it needs the owner's go-ahead.
 | Grounding | Checking an output against its source |
 | Calibrated | When something says 90% sure, it is right 90% of the time |
 | Prompt injection | Instructions hidden in data to hijack a model |
+| Evaluation gate | A check that blocks a change when measured quality drops |
+| Fingerprint | A short hash that changes whenever the thing it describes changes |
 | Human in the loop | A person decides the cases the system should not |
 | Ground truth, label | The known right answer used for scoring |
 | Held-out set | Test cases kept away from tuning, so the score is honest |
@@ -462,5 +528,7 @@ Phase 6 publishes something, so it needs the owner's go-ahead.
 | State machine | A fixed list of states and allowed moves |
 | RBAC | Access by role |
 | Hash chain | Each record includes the previous one's fingerprint, so edits show |
+| Trace, span | The record of one case's journey; a span is one call in it |
+| Load test | Sending more work than expected, to find the limit and what breaks |
 | p95 latency | 95% of requests are at least this fast |
 | Shadow mode | Running beside the current process without acting |

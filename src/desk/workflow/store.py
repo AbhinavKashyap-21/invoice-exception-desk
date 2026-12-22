@@ -10,6 +10,7 @@ import sqlite3
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import astuple
 from pathlib import Path
 
 MOVES = {
@@ -36,6 +37,11 @@ CREATE TABLE IF NOT EXISTS extractions (
     id INTEGER PRIMARY KEY, case_id INTEGER NOT NULL REFERENCES cases, model TEXT NOT NULL,
     prompt_version TEXT NOT NULL, data TEXT NOT NULL, input_tokens INTEGER, output_tokens INTEGER,
     seconds REAL);
+CREATE TABLE IF NOT EXISTS spans (
+    id INTEGER PRIMARY KEY, case_id INTEGER NOT NULL REFERENCES cases, step TEXT NOT NULL, kind TEXT NOT NULL,
+    name TEXT NOT NULL, started REAL NOT NULL, seconds REAL NOT NULL, attempts INTEGER NOT NULL,
+    input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL, problem TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS spans_case ON spans (case_id);
 CREATE TABLE IF NOT EXISTS decisions (
     id INTEGER PRIMARY KEY, case_id INTEGER NOT NULL REFERENCES cases, outcome TEXT NOT NULL,
     policy_version TEXT NOT NULL, made_by TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '',
@@ -170,6 +176,16 @@ class Store:
             "INSERT INTO findings (decision_id, code, severity, message, place) VALUES (?, ?, ?, ?, ?)",
             [(cursor.lastrowid, f.code, f.severity, f.message, f.where) for f in decision.findings],
         )
+
+    def save_spans(self, case_id: int, step: str, spans: list) -> None:
+        """The calls of one step. They are for watching the system, so they are kept out of the audit log."""
+        if spans:
+            with self.write() as conn:
+                conn.executemany(
+                    "INSERT INTO spans (case_id, step, kind, name, started, seconds, attempts, input_tokens,"
+                    " output_tokens, problem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [(case_id, step, *astuple(s)) for s in spans],
+                )
 
     # Work for the worker. A lease lets another worker take over if the first one dies.
 
