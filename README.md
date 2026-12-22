@@ -13,7 +13,7 @@ Written for a customer: [discovery memo](docs/DISCOVERY.md), [rollout plan](docs
 
 ## Try it in two minutes
 
-No account and no model needed: the demo uses recorded model answers. Python 3.11 or newer.
+No account and no model needed: the demo uses recorded model answers. Tested on Python 3.13.
 
     pip install .
     python -m desk demo                   # then open http://127.0.0.1:8000
@@ -100,7 +100,7 @@ To run the parts separately, start each of these in its own terminal:
 Files go to `data/desk`, or to `DESK_HOME`. `ERP_URL` and `ERP_TOKEN` point it at another ERP.
 `DESK_AUTO_UP_TO=0` sends every invoice to a person.
 
-[render.yaml](render.yaml) hosts the demo on Render. It needs no secret, database or disk.
+To host the demo, see [putting it online](docs/DEPLOY.md).
 
 ## Where things are
 
