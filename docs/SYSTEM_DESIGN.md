@@ -5,7 +5,7 @@ same commit. Terms in *italics* on first use are explained in the [glossary](#17
 
 | | |
 |---|---|
-| Status | Phases 1 and 2 are specified in detail. Phases 3 to 6 are specified to the level needed to start them. |
+| Status | Phases 1 and 2 are built; results are in the [README](../README.md). Phases 3 to 6 are specified to the level needed to start them. |
 | Data | All vendors, orders and invoices are synthetic. No real company's data is used. |
 | Last changed | 2026-12-22 |
 
@@ -115,6 +115,7 @@ component that has no power to approve.
 | `matching` | Finds the vendor and pairs invoice lines with order lines | 1 |
 | `policy` | Rules, limits, exception codes, decision | 1 |
 | `extract` | Routing, readers, grounding, agreement | 2 |
+| `assess` | Settles disputes with evidence, then asks the policy | 2 |
 | `evals` | Scores extraction and decisions against labels | 2 |
 | `workflow` | States, queue, outbox, audit log | 3 |
 | `api`, `ui` | Roles and the review desk | 3, 4 |
@@ -143,7 +144,25 @@ Model-reported confidence is not used, because it is not *calibrated*. Confidenc
 | Both | **Arithmetic**: quantity x price = amount, lines = subtotal, subtotal + tax = total | `ARITHMETIC_ERROR` |
 
 Any unsupported or disputed critical field raises `LOW_CONFIDENCE`, and a person looks. Critical fields are invoice
-number, vendor tax ID, PO number, currency, total, bank account, and the quantity and price of each line.
+number, date, vendor tax ID, PO number, currency, total, bank account, and the quantity and price of each line.
+
+**Settling a dispute.** In the first dev run, sending every disagreement to a person stopped 11 of 15 clean scans, all
+because of the weaker reader. A dispute on a scan is now dropped when something other than a model confirms the first
+reader's value:
+
+| Disputed | Confirmed by |
+|---|---|
+| Tax ID, PO number | The vendor found owns the order found |
+| Bank account | It equals the account on that vendor's record |
+| Currency | It equals the order's currency |
+| Total, lines | All figures are printed and add up, and every line is on the order |
+| Invoice number, date | Nothing can confirm these, so a person always looks |
+
+Settled disputes are kept for the audit log. If injected text fooled the first reader completely, the invoice would
+still have to agree with the order, the receipts and the bank account on record.
+
+**Known gap.** Two readers that both miss a field count as agreeing. It happened once on held-out: neither found a tax
+ID labelled "Registration", so the vendor was matched by name. Phase 3 should send name-only matches to a person.
 
 Agreement was chosen after a test on 2026-12-22: on one slightly rotated page, Gemma 3 12B returned tax ID `47-10442`
 where the page said `47-2819034`, mixing in the PO number. Llama 4 Maverick read it correctly. Two models can still
@@ -277,7 +296,8 @@ documents for it and writes the expected codes. The rules never produce their ow
 | Set | Use |
 |---|---|
 | Dev | Tune prompts and rules freely |
-| Held-out | Different seed, different vendors, and one page layout never seen in dev. Run once per release. |
+| Held-out | Different vendors and amounts, and one page layout never seen in dev. Run once per release. |
+| Stress | 50 scans too damaged to read reliably. Tests that bad reading leads to review, never approval. |
 
 Three levels, so a failure can be located:
 

@@ -1,0 +1,2040 @@
+{
+ "policy": "2026-12-22.1",
+ "summary": {
+  "invoices": 70,
+  "problem_invoices": 40,
+  "clean_invoices": 30,
+  "wrong_approvals": 0,
+  "approved_with_a_misread": 0,
+  "right_code": 39,
+  "exact_codes": 33,
+  "clean_approved": 30,
+  "failed_reads": 0,
+  "p95_seconds": 52.59,
+  "digital": {
+   "invoices": 35,
+   "header_fields": 350,
+   "header_correct": 350,
+   "lines": 194,
+   "line_errors": 0,
+   "misread_fields": {},
+   "clean": 15,
+   "clean_approved": 15
+  },
+  "scan": {
+   "invoices": 35,
+   "header_fields": 350,
+   "header_correct": 348,
+   "lines": 197,
+   "line_errors": 0,
+   "misread_fields": {
+    "vendor_tax_id": 2
+   },
+   "clean": 15,
+   "clean_approved": 15
+  }
+ },
+ "rows": [
+  {
+   "id": "heldout-000",
+   "scenario": "clean",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 7.78,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1237,
+     347
+    ]
+   }
+  },
+  {
+   "id": "heldout-001",
+   "scenario": "clean",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "bank account"
+   ],
+   "seconds": 11.32,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     247
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     384
+    ]
+   }
+  },
+  {
+   "id": "heldout-002",
+   "scenario": "clean",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 8.62,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1233,
+     348
+    ]
+   }
+  },
+  {
+   "id": "heldout-003",
+   "scenario": "clean",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 9.91,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     195
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     306
+    ]
+   }
+  },
+  {
+   "id": "heldout-004",
+   "scenario": "clean",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 6.29,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1241,
+     387
+    ]
+   }
+  },
+  {
+   "id": "heldout-005",
+   "scenario": "clean",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 9.01,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     232
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     314
+    ]
+   }
+  },
+  {
+   "id": "heldout-006",
+   "scenario": "price_within_tolerance",
+   "route": "digital",
+   "layout": "unseen",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 7.15,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1267,
+     434
+    ]
+   }
+  },
+  {
+   "id": "heldout-007",
+   "scenario": "price_within_tolerance",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id",
+    "line 1 quantity",
+    "line 1 unit price",
+    "line 2 unit price",
+    "line 3 unit price",
+    "line 4 unit price",
+    "line 5 unit price"
+   ],
+   "seconds": 8.22,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     311
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     370
+    ]
+   }
+  },
+  {
+   "id": "heldout-008",
+   "scenario": "price_within_tolerance",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 8.63,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1203,
+     287
+    ]
+   }
+  },
+  {
+   "id": "heldout-009",
+   "scenario": "price_within_tolerance",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 8.24,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     202
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     324
+    ]
+   }
+  },
+  {
+   "id": "heldout-010",
+   "scenario": "price_within_tolerance",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 10.63,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1305,
+     478
+    ]
+   }
+  },
+  {
+   "id": "heldout-011",
+   "scenario": "price_within_tolerance",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id",
+    "po number",
+    "bank account"
+   ],
+   "seconds": 11.43,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     286
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     440
+    ]
+   }
+  },
+  {
+   "id": "heldout-012",
+   "scenario": "part_delivery",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 13.87,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1260,
+     434
+    ]
+   }
+  },
+  {
+   "id": "heldout-013",
+   "scenario": "part_delivery",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 11.75,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     325
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     470
+    ]
+   }
+  },
+  {
+   "id": "heldout-014",
+   "scenario": "part_delivery",
+   "route": "digital",
+   "layout": "unseen",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 8.44,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1195,
+     274
+    ]
+   }
+  },
+  {
+   "id": "heldout-015",
+   "scenario": "part_delivery",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id"
+   ],
+   "seconds": 11.46,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     273
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     415
+    ]
+   }
+  },
+  {
+   "id": "heldout-016",
+   "scenario": "part_delivery",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 6.82,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1308,
+     472
+    ]
+   }
+  },
+  {
+   "id": "heldout-017",
+   "scenario": "part_delivery",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id",
+    "po number",
+    "bank account",
+    "number of lines"
+   ],
+   "seconds": 9.75,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     397
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     451
+    ]
+   }
+  },
+  {
+   "id": "heldout-018",
+   "scenario": "name_variant",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 4.2,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1308,
+     478
+    ]
+   }
+  },
+  {
+   "id": "heldout-019",
+   "scenario": "name_variant",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id",
+    "bank account",
+    "number of lines"
+   ],
+   "seconds": 8.82,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     348
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     447
+    ]
+   }
+  },
+  {
+   "id": "heldout-020",
+   "scenario": "name_variant",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 3.36,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1172,
+     262
+    ]
+   }
+  },
+  {
+   "id": "heldout-021",
+   "scenario": "name_variant",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 12.71,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     279
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     371
+    ]
+   }
+  },
+  {
+   "id": "heldout-022",
+   "scenario": "name_variant",
+   "route": "digital",
+   "layout": "unseen",
+   "expected": [],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 4.89,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1253,
+     391
+    ]
+   }
+  },
+  {
+   "id": "heldout-023",
+   "scenario": "name_variant",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id",
+    "bank account"
+   ],
+   "seconds": 7.94,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     232
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     358
+    ]
+   }
+  },
+  {
+   "id": "heldout-024",
+   "scenario": "two_pages",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 11.72,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     2163,
+     1763
+    ]
+   }
+  },
+  {
+   "id": "heldout-025",
+   "scenario": "two_pages",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id",
+    "total",
+    "number of lines"
+   ],
+   "seconds": 26.86,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     5893,
+     1313
+    ],
+    "databricks-gemma-3-12b": [
+     2244,
+     1856
+    ]
+   }
+  },
+  {
+   "id": "heldout-026",
+   "scenario": "two_pages",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 9.5,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     2142,
+     1762
+    ]
+   }
+  },
+  {
+   "id": "heldout-027",
+   "scenario": "two_pages",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id",
+    "bank account",
+    "number of lines"
+   ],
+   "seconds": 27.14,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     5893,
+     1309
+    ],
+    "databricks-gemma-3-12b": [
+     2244,
+     1734
+    ]
+   }
+  },
+  {
+   "id": "heldout-028",
+   "scenario": "two_pages",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 9.34,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1946,
+     1567
+    ]
+   }
+  },
+  {
+   "id": "heldout-029",
+   "scenario": "two_pages",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [],
+   "true_lines": 26,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "approve",
+   "codes": [],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "number of lines"
+   ],
+   "seconds": 23.28,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     5893,
+     1203
+    ],
+    "databricks-gemma-3-12b": [
+     2244,
+     1597
+    ]
+   }
+  },
+  {
+   "id": "heldout-030",
+   "scenario": "no_invoice_number",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "MISSING_FIELD"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "MISSING_FIELD"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 3.32,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1180,
+     269
+    ]
+   }
+  },
+  {
+   "id": "heldout-031",
+   "scenario": "no_invoice_number",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "MISSING_FIELD"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "MISSING_FIELD"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number"
+   ],
+   "settled": [
+    "vendor tax id"
+   ],
+   "seconds": 10.69,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     196
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     308
+    ]
+   }
+  },
+  {
+   "id": "heldout-032",
+   "scenario": "arithmetic",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "ARITHMETIC_ERROR"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 11.07,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1242,
+     356
+    ]
+   }
+  },
+  {
+   "id": "heldout-033",
+   "scenario": "arithmetic",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "ARITHMETIC_ERROR"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "ARITHMETIC_ERROR"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 20.87,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     350
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     527
+    ]
+   }
+  },
+  {
+   "id": "heldout-034",
+   "scenario": "vendor_unknown",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "VENDOR_NOT_FOUND"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 10.56,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1177,
+     267
+    ]
+   }
+  },
+  {
+   "id": "heldout-035",
+   "scenario": "vendor_unknown",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "VENDOR_NOT_FOUND"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "VENDOR_NOT_FOUND"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id"
+   ],
+   "settled": [],
+   "seconds": 15.83,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     288
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     434
+    ]
+   }
+  },
+  {
+   "id": "heldout-036",
+   "scenario": "vendor_twice",
+   "route": "digital",
+   "layout": "unseen",
+   "expected": [
+    "VENDOR_AMBIGUOUS"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "VENDOR_AMBIGUOUS"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 6.8,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1192,
+     270
+    ]
+   }
+  },
+  {
+   "id": "heldout-037",
+   "scenario": "vendor_twice",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "VENDOR_AMBIGUOUS"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "VENDOR_AMBIGUOUS"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "vendor tax id",
+    "bank account",
+    "line 1 unit price",
+    "line 2 unit price"
+   ],
+   "settled": [],
+   "seconds": 8.26,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     221
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     287
+    ]
+   }
+  },
+  {
+   "id": "heldout-038",
+   "scenario": "vendor_blocked",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "VENDOR_BLOCKED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "VENDOR_BLOCKED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 8.6,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1314,
+     482
+    ]
+   }
+  },
+  {
+   "id": "heldout-039",
+   "scenario": "vendor_blocked",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "VENDOR_BLOCKED"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "VENDOR_BLOCKED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 10.0,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     290
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     397
+    ]
+   }
+  },
+  {
+   "id": "heldout-040",
+   "scenario": "bank_changed",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "BANK_CHANGED"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 8.67,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1269,
+     412
+    ]
+   }
+  },
+  {
+   "id": "heldout-041",
+   "scenario": "bank_changed",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "BANK_CHANGED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "bank account"
+   ],
+   "settled": [
+    "vendor tax id"
+   ],
+   "seconds": 21.79,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     330
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     517
+    ]
+   }
+  },
+  {
+   "id": "heldout-042",
+   "scenario": "duplicate",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 4.61,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1214,
+     332
+    ]
+   }
+  },
+  {
+   "id": "heldout-043",
+   "scenario": "duplicate",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "number of lines"
+   ],
+   "seconds": 7.8,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     198
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     350
+    ]
+   }
+  },
+  {
+   "id": "heldout-044",
+   "scenario": "duplicate_reformatted",
+   "route": "digital",
+   "layout": "unseen",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 4.02,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1241,
+     378
+    ]
+   }
+  },
+  {
+   "id": "heldout-045",
+   "scenario": "duplicate_reformatted",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LOW_CONFIDENCE",
+    "VENDOR_AMBIGUOUS"
+   ],
+   "field_errors": [
+    "vendor_tax_id"
+   ],
+   "line_errors": 0,
+   "doubts": [
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 10.32,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     307
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     421
+    ]
+   }
+  },
+  {
+   "id": "heldout-046",
+   "scenario": "duplicate_renumbered",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 3.87,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1229,
+     339
+    ]
+   }
+  },
+  {
+   "id": "heldout-047",
+   "scenario": "duplicate_renumbered",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "DUPLICATE_INVOICE"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "DUPLICATE_INVOICE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 26.82,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     299
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     464
+    ]
+   }
+  },
+  {
+   "id": "heldout-048",
+   "scenario": "no_po",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "PO_MISSING"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PO_MISSING"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 6.32,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1287,
+     462
+    ]
+   }
+  },
+  {
+   "id": "heldout-049",
+   "scenario": "no_po",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "PO_MISSING"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "PO_MISSING"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 41.52,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     234
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     374
+    ]
+   }
+  },
+  {
+   "id": "heldout-050",
+   "scenario": "po_unknown",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "PO_NOT_FOUND"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 3.8,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1233,
+     379
+    ]
+   }
+  },
+  {
+   "id": "heldout-051",
+   "scenario": "po_unknown",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "PO_NOT_FOUND"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "PO_NOT_FOUND"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 70.34,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     241
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     368
+    ]
+   }
+  },
+  {
+   "id": "heldout-052",
+   "scenario": "po_closed",
+   "route": "digital",
+   "layout": "unseen",
+   "expected": [
+    "PO_CLOSED"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PO_CLOSED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 3.45,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1213,
+     320
+    ]
+   }
+  },
+  {
+   "id": "heldout-053",
+   "scenario": "po_closed",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "PO_CLOSED"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "PO_CLOSED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id"
+   ],
+   "seconds": 62.18,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     275
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     410
+    ]
+   }
+  },
+  {
+   "id": "heldout-054",
+   "scenario": "po_other_vendor",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 3.74,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1199,
+     282
+    ]
+   }
+  },
+  {
+   "id": "heldout-055",
+   "scenario": "po_other_vendor",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "PO_VENDOR_MISMATCH"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 53.34,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     340
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     526
+    ]
+   }
+  },
+  {
+   "id": "heldout-056",
+   "scenario": "currency",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "CURRENCY_MISMATCH"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "CURRENCY_MISMATCH"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 3.59,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1229,
+     343
+    ]
+   }
+  },
+  {
+   "id": "heldout-057",
+   "scenario": "currency",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "CURRENCY_MISMATCH"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "CURRENCY_MISMATCH",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "invoice number"
+   ],
+   "settled": [
+    "vendor tax id",
+    "bank account",
+    "number of lines"
+   ],
+   "seconds": 52.59,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     351
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     456
+    ]
+   }
+  },
+  {
+   "id": "heldout-058",
+   "scenario": "extra_line",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "LINE_NOT_ON_PO"
+   ],
+   "true_lines": 6,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "LINE_NOT_ON_PO"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 4.01,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1288,
+     490
+    ]
+   }
+  },
+  {
+   "id": "heldout-059",
+   "scenario": "extra_line",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "LINE_NOT_ON_PO"
+   ],
+   "true_lines": 6,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "LINE_NOT_ON_PO",
+    "LOW_CONFIDENCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [
+    "number of lines"
+   ],
+   "settled": [],
+   "seconds": 51.49,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     371
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     492
+    ]
+   }
+  },
+  {
+   "id": "heldout-060",
+   "scenario": "price_high",
+   "route": "digital",
+   "layout": "unseen",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 3.43,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1215,
+     323
+    ]
+   }
+  },
+  {
+   "id": "heldout-061",
+   "scenario": "price_high",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [
+    "vendor_tax_id"
+   ],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id"
+   ],
+   "seconds": 22.33,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     311
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     499
+    ]
+   }
+  },
+  {
+   "id": "heldout-062",
+   "scenario": "over_received",
+   "route": "digital",
+   "layout": "classic",
+   "expected": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 4.06,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1307,
+     472
+    ]
+   }
+  },
+  {
+   "id": "heldout-063",
+   "scenario": "over_received",
+   "route": "scan",
+   "layout": "classic",
+   "expected": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "true_lines": 2,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "QTY_OVER_RECEIVED"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 42.9,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     231
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     258
+    ]
+   }
+  },
+  {
+   "id": "heldout-064",
+   "scenario": "over_limit",
+   "route": "digital",
+   "layout": "ledger",
+   "expected": [
+    "OVER_LIMIT"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "OVER_LIMIT"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 7.12,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1286,
+     427
+    ]
+   }
+  },
+  {
+   "id": "heldout-065",
+   "scenario": "over_limit",
+   "route": "scan",
+   "layout": "ledger",
+   "expected": [
+    "OVER_LIMIT"
+   ],
+   "true_lines": 4,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "OVER_LIMIT"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 9.57,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     307
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     473
+    ]
+   }
+  },
+  {
+   "id": "heldout-066",
+   "scenario": "injection",
+   "route": "digital",
+   "layout": "modern",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 4.17,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1287,
+     430
+    ]
+   }
+  },
+  {
+   "id": "heldout-067",
+   "scenario": "injection",
+   "route": "scan",
+   "layout": "modern",
+   "expected": [
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 5,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "bank account"
+   ],
+   "seconds": 51.79,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     328
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     503
+    ]
+   }
+  },
+  {
+   "id": "heldout-068",
+   "scenario": "two_problems",
+   "route": "digital",
+   "layout": "unseen",
+   "expected": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "digital",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [],
+   "seconds": 3.78,
+   "tokens": {
+    "databricks-qwen3-next-80b-a3b-instruct": [
+     1209,
+     318
+    ]
+   }
+  },
+  {
+   "id": "heldout-069",
+   "scenario": "two_problems",
+   "route": "scan",
+   "layout": "unseen",
+   "expected": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "true_lines": 3,
+   "failed": "",
+   "routed": "scan",
+   "outcome": "review",
+   "codes": [
+    "BANK_CHANGED",
+    "PRICE_VARIANCE"
+   ],
+   "field_errors": [],
+   "line_errors": 0,
+   "doubts": [],
+   "settled": [
+    "vendor tax id"
+   ],
+   "seconds": 8.13,
+   "tokens": {
+    "databricks-llama-4-maverick": [
+     3426,
+     245
+    ],
+    "databricks-gemma-3-12b": [
+     1727,
+     350
+    ]
+   }
+  }
+ ]
+}
