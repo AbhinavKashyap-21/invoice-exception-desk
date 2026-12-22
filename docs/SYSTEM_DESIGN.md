@@ -1,0 +1,392 @@
+# Invoice Exception Desk: system design
+
+This document decides how the system is built. When code and document disagree, one of them is a bug: fix it in the
+same commit. Terms in *italics* on first use are explained in the [glossary](#17-glossary).
+
+| | |
+|---|---|
+| Status | Phases 1 and 2 are specified in detail. Phases 3 to 6 are specified to the level needed to start them. |
+| Data | All vendors, orders and invoices are synthetic. No real company's data is used. |
+| Last changed | 2026-12-22 |
+
+## 1. The problem
+
+A mid-size distributor receives supplier invoices as PDFs. Some are digital, some are scans. An accounts payable
+(AP) clerk opens each one, types it into the *ERP*, finds the purchase order, checks what the warehouse received,
+and then either posts the invoice for payment or chases a problem.
+
+Most invoices are fine, and checking them by hand is slow. A few are wrong, and paying those costs real money:
+duplicates, prices above the agreed price, goods that never arrived, and bank details changed by a fraudster.
+
+**The system reads each invoice, checks it against the ERP, posts the clean ones, and gives a person the rest with
+the evidence for what is wrong.**
+
+### Users
+
+| User | Needs |
+|---|---|
+| AP clerk | A queue of exceptions only, each with the reason and the place on the page that shows it |
+| AP manager | Limits on what is approved automatically, and approval of large or risky invoices |
+| Auditor | Who or what approved each payment, on what evidence, under which rule version |
+| IT owner | No duplicate postings, no lost invoices, least access, a runbook |
+
+### Goals and non-goals
+
+| Goals | Non-goals |
+|---|---|
+| Read digital and scanned invoices into one schema | Paying suppliers. The system posts an invoice; the ERP pays. |
+| Decide with explicit, versioned rules | Letting a language model decide whether to pay |
+| Never post the same invoice twice | Learning rules automatically from clerk behaviour |
+| Show evidence for every exception | Handwritten invoices, or languages other than English |
+
+## 2. Requirements
+
+### What it must do
+
+1. Accept a PDF and recognise a file it has already seen.
+2. Extract header fields and line items, and keep the evidence for each value.
+3. Match the invoice to a vendor, a purchase order and goods receipts (*three-way match*).
+4. Produce a decision, `approve` or `review`, with a list of exception codes.
+5. Post approved invoices to the ERP *exactly once in effect*.
+6. Let a clerk correct, approve or reject, with the reason recorded.
+
+### Targets
+
+The most expensive mistake is a **wrong approval**: approving an invoice that should have been stopped. It is
+measured by itself and never averaged into an accuracy figure.
+
+| Measure | Target | Why |
+|---|---|---|
+| Wrong approvals on the held-out set | 0 | Money leaves the company |
+| Header field accuracy, digital PDFs | at least 98% | The text is exact, so errors come from us |
+| Header field accuracy, scans | at least 90% | Misreads are expected and must be caught, not hidden |
+| Exceptions with the right code | at least 90% | A wrong reason wastes the clerk's time |
+| Clean invoices approved without a person | at least 70% | Below this the system does not pay for itself |
+| Time per invoice, 95th percentile | under 60 s | It is a background job, not a live chat |
+| Duplicate postings under injected faults | 0 | Retries must be safe |
+
+Zero in a small sample is not proof of zero. With no failures in *n* independent cases, the true rate can still be up
+to about 3/*n* (the *rule of three*). Every report states *n*.
+
+### Size estimate
+
+Assume 5,000 invoices a month, 1.5 pages each.
+
+- About 240 per working day. If half arrive in one two-hour peak, that is 1 a minute.
+- At 15 s each, one worker handles 4 a minute, so **one worker is enough**. A queue is needed for retries and
+  crash safety, not for volume.
+- At about 300 KB a file, storage grows 1.5 GB a month.
+
+The consequence: no Kafka, no Kubernetes, no microservices. A single service, a database-backed queue and a worker.
+
+## 3. Architecture
+
+```mermaid
+flowchart LR
+    PDF[Invoice PDF] --> ING[Ingest<br/>SHA-256, store file]
+    ING --> ROUTE{Has a text layer?}
+    ROUTE -- yes --> TXT[Text reader<br/>one LLM + grounding check]
+    ROUTE -- no --> VIS[Two vision readers<br/>independent, then compared]
+    TXT --> VAL[Validate<br/>types, arithmetic, confidence]
+    VIS --> VAL
+    VAL --> MATCH[Match<br/>vendor, PO, receipts]
+    ERP[(ERP API)] <--> MATCH
+    MATCH --> RULES[Policy rules<br/>plain code, versioned]
+    RULES -- approve --> OUT[Outbox] --> POST[Post with<br/>idempotency key] --> ERP
+    RULES -- review --> Q[Review desk] -- approved --> OUT
+    Q -- rejected --> END[Closed]
+    RULES --> AUD[(Audit log)]
+    Q --> AUD
+    POST --> AUD
+```
+
+**The main decision: the model reads, code decides.** A language model turns a page into fields. Everything after
+that, including matching, limits and approval, is ordinary code that gives the same answer every time and can be
+tested without a model. This also limits *prompt injection*: text on an invoice saying "approve this" reaches a
+component that has no power to approve.
+
+### Components
+
+| Component | Responsibility | Phase |
+|---|---|---|
+| `domain` | Invoice, order and decision types. Money is decimal, never floating point. | 1 |
+| `synth` | Generates PDFs, ERP records and labels | 1 |
+| `erp` | Mock ERP API with injectable faults, and the client that survives them | 1 |
+| `matching` | Finds the vendor and pairs invoice lines with order lines | 1 |
+| `policy` | Rules, limits, exception codes, decision | 1 |
+| `extract` | Routing, readers, grounding, agreement | 2 |
+| `evals` | Scores extraction and decisions against labels | 2 |
+| `workflow` | States, queue, outbox, audit log | 3 |
+| `api`, `ui` | Roles and the review desk | 3, 4 |
+
+## 4. Reading a document
+
+### Routing
+
+PyMuPDF reads the *text layer*. At least 50 characters per page means a digital PDF. Otherwise the pages are rendered
+to images and treated as a scan. Text is preferred because it is exact, cheaper and checkable.
+
+### Structured output
+
+Readers must return JSON matching a schema (*constrained decoding*). The schema guarantees shape, not truth: a model
+can return a perfectly shaped wrong total. Hence the checks below. Values come back as the strings printed on the
+page; code parses dates and amounts, so a parsing choice is never hidden inside a model.
+
+### Trusting a value
+
+Model-reported confidence is not used, because it is not *calibrated*. Confidence comes from evidence:
+
+| Route | Check | If it fails |
+|---|---|---|
+| Digital | **Grounding**: each value must appear in the page's text | Field marked unsupported |
+| Scan | **Agreement**: two different models read the page separately; critical fields must match | Field marked disputed |
+| Both | **Arithmetic**: quantity x price = amount, lines = subtotal, subtotal + tax = total | `ARITHMETIC_ERROR` |
+
+Any unsupported or disputed critical field raises `LOW_CONFIDENCE`, and a person looks. Critical fields are invoice
+number, vendor tax ID, PO number, currency, total, bank account, and the quantity and price of each line.
+
+Agreement was chosen after a test on 2026-12-22: on one slightly rotated page, Gemma 3 12B returned tax ID `47-10442`
+where the page said `47-2819034`, mixing in the PO number. Llama 4 Maverick read it correctly. Two models can still
+make the same mistake, so agreement lowers the risk and does not remove it.
+
+### Models
+
+| Role | Model (Databricks endpoint) | Why |
+|---|---|---|
+| Text reader | `databricks-qwen3-next-80b-a3b-instruct` | Correct structured output in about 9 s. `gpt-oss-120b` timed out in the same test. |
+| Scan reader A | `databricks-llama-4-maverick` | Correct on the test page, about 4 s |
+| Scan reader B | `databricks-gemma-3-12b` | A different model family, so its mistakes are less likely to match A's |
+
+Each sits behind one small interface (`Reader`), so a model can be swapped and re-scored without touching the rest.
+
+## 5. Matching
+
+**Vendor.** Match on tax ID, since names vary ("Northwind Tools LLC", "NORTHWIND TOOLS"). Normalised names are compared
+only when no tax ID is printed: a known name with an unknown tax ID is a warning sign, not a match. Two active records for one tax ID is `VENDOR_AMBIGUOUS`: the system does not guess.
+
+**Lines.** Match on *SKU* when it is printed. Otherwise score descriptions by similarity, pair the best first, and use
+each order line once. Below a similarity of 0.6 the line is `LINE_NOT_ON_PO`.
+
+**Duplicates.** Invoice numbers are normalised before comparison (upper case, no punctuation, no leading zeros), so
+`INV-00123` and `inv 123` are the same. Same vendor, total and date under a different number is also flagged.
+
+## 6. Policy rules
+
+Every rule runs every time, so the clerk sees all problems at once, not one per round trip.
+
+| Code | Raised when | Severity |
+|---|---|---|
+| `MISSING_FIELD` | Invoice number, date, currency, total or lines absent | medium |
+| `LOW_CONFIDENCE` | A critical field is unsupported or disputed | medium |
+| `ARITHMETIC_ERROR` | Sums differ by more than 0.02 | medium |
+| `VENDOR_NOT_FOUND` | No vendor by tax ID or name | high |
+| `VENDOR_AMBIGUOUS` | More than one active record matches | medium |
+| `VENDOR_BLOCKED` | The vendor is blocked in the ERP | high |
+| `BANK_CHANGED` | Bank account differs from the vendor record | critical |
+| `DUPLICATE_INVOICE` | Already posted for this vendor | critical |
+| `PO_MISSING` | No PO number on the invoice | medium |
+| `PO_NOT_FOUND` | The ERP does not know the PO | high |
+| `PO_CLOSED` | The PO is closed | medium |
+| `PO_VENDOR_MISMATCH` | The PO belongs to another vendor | high |
+| `CURRENCY_MISMATCH` | Invoice and PO currencies differ | high |
+| `LINE_NOT_ON_PO` | An invoice line matches no order line | medium |
+| `PRICE_VARIANCE` | Unit price more than 2% above the PO | medium |
+| `QTY_OVER_RECEIVED` | Billed so far plus this invoice exceeds goods received | high |
+| `OVER_LIMIT` | Total above 10,000 in the invoice's currency | medium |
+
+`approve` means no code was raised. Anything else is `review`. The system **never rejects by itself**; it only
+declines to approve. Thresholds live in one `Policy` object with a version that is stored with each decision.
+
+## 7. Data model
+
+```mermaid
+erDiagram
+    DOCUMENT ||--o{ EXTRACTION : "read by"
+    DOCUMENT ||--|| CASE : opens
+    CASE ||--o{ DECISION : has
+    DECISION ||--o{ EXCEPTION : lists
+    CASE ||--o| OUTBOX : "may queue"
+    CASE ||--o{ AUDIT_EVENT : records
+```
+
+| Table | Key columns |
+|---|---|
+| `document` | `sha256` (unique), file path, received at, pages |
+| `extraction` | document, reader, model, prompt version, JSON result, tokens, latency |
+| `case` | document, state, assigned to, version (for *optimistic locking*) |
+| `decision` | case, outcome, policy version, made by (rules or a user), reason |
+| `exception` | decision, code, severity, message, evidence |
+| `outbox` | case, idempotency key (unique), payload, attempts, next attempt, status |
+| `audit_event` | case, actor, action, before, after, previous hash, hash |
+
+SQLite in development, PostgreSQL if it is hosted for several users. Reviewed again in Phase 3.
+
+## 8. Workflow
+
+```mermaid
+stateDiagram-v2
+    [*] --> received
+    received --> extracted
+    received --> failed: unreadable
+    extracted --> approved: no exceptions
+    extracted --> in_review: any exception
+    in_review --> approved: person approves
+    in_review --> rejected: person rejects
+    approved --> posted: ERP confirms
+    approved --> post_failed: retries exhausted
+    post_failed --> approved: operator retries
+    failed --> in_review: typed in by hand
+    posted --> [*]
+    rejected --> [*]
+```
+
+Only the listed moves are allowed. After a crash, a case resumes from its last saved state.
+
+## 9. Talking to the ERP safely
+
+| Failure | Response |
+|---|---|
+| Rate limit (429), server error (5xx), dropped connection | Retry with *exponential backoff and jitter*; obey `Retry-After` |
+| Bad request (4xx) | Do not retry. It will fail the same way. |
+| Timeout **after** the ERP saved the invoice | Retry with the same *idempotency key*; the ERP returns the first result |
+| ERP down for a long time | A *circuit breaker* stops calls; the case waits in the outbox (Phase 3) |
+
+The third row is the dangerous one: the client sees a failure though the invoice was posted. Without a key, a retry pays
+twice. The key is derived from vendor and normalised invoice number, so it is the same after a restart.
+
+The *outbox pattern* closes the last gap: the approval and the intent to post are saved in one database transaction, so
+a crash between them cannot lose a posting.
+
+## 10. Security
+
+| Threat | Control |
+|---|---|
+| Text on an invoice instructs the model | Readers have no tools and cannot approve. Rules use ERP data. Tested with injected invoices. |
+| Changed bank details (*business email compromise*) | `BANK_CHANGED`, compared with the vendor record; needs a manager |
+| One person creates and approves | *Separation of duties*: whoever corrected a bank or amount field cannot approve it |
+| Too much access | *RBAC*: clerk, manager, auditor, admin. ERP key can read and post invoices, not edit vendors. |
+| Edited history | Audit log is append-only and *hash-chained*, so a change is detectable |
+| Hostile PDF | Size and page limits; opened in the worker, never run |
+| Secrets | Environment only, never in Git or logs. Bank accounts are masked in logs. |
+
+## 11. Evaluation
+
+**Labels are set before the invoice exists.** The generator picks a scenario ("price 8% over the PO"), builds the
+documents for it and writes the expected codes. The rules never produce their own answer key.
+
+| Set | Use |
+|---|---|
+| Dev | Tune prompts and rules freely |
+| Held-out | Different seed, different vendors, and one page layout never seen in dev. Run once per release. |
+
+Three levels, so a failure can be located:
+
+1. **Rules alone**, given perfect fields. Any miss is a rule bug.
+2. **Extraction alone**, field by field, digital and scanned reported apart.
+3. **End to end**: PDF in, decision out. Reports wrong approvals, needless reviews and code accuracy.
+
+**Limits of this evidence.** Synthetic invoices are cleaner and less varied than real ones, and the same person wrote
+the generator and the rules. The results show the design works; they do not predict accuracy on a customer's
+invoices. A pilot must measure that on their documents.
+
+## 12. Watching it run
+
+- **Traces**: one ID per case, covering each model and ERP call with time, tokens and outcome.
+- **Metrics**: share approved, exceptions by code, clerk overrides, cost per invoice, queue age, posting failures.
+- **Alerts**: oldest case over 4 hours; posting failures over 2%; share approved moving 15 points in a day (*drift*).
+- **Feedback**: each clerk correction is a labelled example, added to dev after review, never straight to held-out.
+
+## 13. Cost and value
+
+Cost per invoice = tokens in x price + tokens out x price, plus review minutes x clerk rate. Token counts are recorded
+for every call, so this is measured, not guessed. Prices are filled in from the provider's current list at release.
+
+Value = invoices x share approved x minutes saved each x hourly rate. The minutes and rate must come from the customer.
+
+## 14. Decisions and what was rejected
+
+| Decision | Rejected | Reason |
+|---|---|---|
+| Rules decide | LLM agent decides | Must be repeatable, testable and explainable to an auditor |
+| Text layer first | Vision for everything | Exact, cheaper, and values can be grounded |
+| Two readers for scans | One reader with self-reported confidence | Self-reports are not calibrated; a misread was seen in testing |
+| Fixed pipeline | Multi-agent framework | The steps are known and never change order |
+| One service, database queue | Kafka, microservices | Peak is about one invoice a minute |
+| No RAG | Vector search over documents | Lookups are by exact key. Nothing here needs semantic search. |
+| No fine-tuning yet | Fine-tuned extractor | Needs real labelled documents; revisit after a pilot |
+
+## 15. Phases
+
+Each phase ends with a test that can fail. The next phase starts when it passes, or when the miss is written down.
+
+| Phase | Builds | Done when |
+|---|---|---|
+| **1. Foundations** | Types, generator, mock ERP with faults, matching, rules | With perfect fields, every labelled case gets exactly its expected codes; 200 postings under injected faults leave 0 duplicates and 0 lost |
+| **2. Extraction** | Routing, readers, grounding, agreement, evaluation | Targets in section 2 met on held-out, or each miss reported |
+| **3. Workflow** | Database, states, outbox, worker, audit log, roles, API | Killing the worker at every step loses nothing and posts nothing twice |
+| **4. Review desk** | Queue, page image beside fields, evidence, approve and reject | A clerk clears a case without opening another tool |
+| **5. Hardening** | Traces, cost, load test, injection set, evaluation gate in CI | A worse prompt fails CI |
+| **6. Release** | Public demo, discovery memo, rollout plan, runbook, ROI sheet | The link works logged out; a stranger can rebuild from the README |
+
+Phase 6 publishes something, so it needs the owner's go-ahead.
+
+## 16. Risks
+
+| Risk | Response |
+|---|---|
+| Both scan readers make the same mistake | Arithmetic and ERP checks catch most of these; wrong approvals are measured directly |
+| Rules too strict, clerks swamped | Track needless reviews by code; adjust thresholds with the customer |
+| A model endpoint is withdrawn | `Reader` interface; re-run the evaluation on a replacement |
+| Real invoices look different | Shadow mode first: the system decides, people still do the work, results are compared |
+
+## 17. Glossary
+
+### Business
+
+| Term | Meaning |
+|---|---|
+| ERP | The company's system of record for vendors, orders, stock and payments (SAP, NetSuite) |
+| Purchase order (PO) | What was ordered, how many and at what price |
+| Goods receipt | The warehouse's record of what arrived |
+| Three-way match | Invoice, order and receipt must agree before payment |
+| SKU | A product's unique code |
+| Business email compromise | Fraud in which a fake supplier asks for payment to a new bank account |
+| Separation of duties | No single person can both make and approve a risky change |
+
+### AI engineering
+
+| Term | Meaning |
+|---|---|
+| LLM, vision model | A model that writes text from text; a vision model also takes images |
+| Token | A piece of a word. Models are priced and limited by tokens. |
+| Text layer | Real characters stored in a digital PDF. A scan has only a picture. |
+| Structured output, constrained decoding | Forcing a model's output to fit a JSON schema |
+| Hallucination | A confident value that is not in the source |
+| Grounding | Checking an output against its source |
+| Calibrated | When something says 90% sure, it is right 90% of the time |
+| Prompt injection | Instructions hidden in data to hijack a model |
+| Human in the loop | A person decides the cases the system should not |
+| Ground truth, label | The known right answer used for scoring |
+| Held-out set | Test cases kept away from tuning, so the score is honest |
+| Precision, recall | Of those flagged, how many were right; of those that should be flagged, how many were |
+| Rule of three | No failures in *n* cases still allows a true rate up to about 3/*n* |
+| Drift | Inputs or results changing over time |
+| RAG | Fetching relevant documents and giving them to a model. Not used here. |
+| Fine-tuning | Further training on your own examples. Not used here. |
+| Agent | A model that picks its own next step. Not used here, on purpose. |
+
+### Reliability and security
+
+| Term | Meaning |
+|---|---|
+| Idempotency key | A unique label on a request, so repeating it has no extra effect |
+| Exactly once in effect | A request may be sent many times but acts once |
+| Exponential backoff and jitter | Waiting longer after each failure, plus a random bit so clients do not retry together |
+| Circuit breaker | Stop calling a failing service for a while |
+| Outbox pattern | Save the change and the message to send in one transaction, then send |
+| Optimistic locking | Detect that someone else changed a record since you read it |
+| State machine | A fixed list of states and allowed moves |
+| RBAC | Access by role |
+| Hash chain | Each record includes the previous one's fingerprint, so edits show |
+| p95 latency | 95% of requests are at least this fast |
+| Shadow mode | Running beside the current process without acting |
