@@ -11,11 +11,11 @@ OPEN = ("received", "extracted", "in_review", "failed", "approved", "post_failed
 OLDEST_HOURS = 4
 POSTING_FAILURES = 0.02
 DRIFT = 0.15
-ENOUGH = 50  # decisions on each side before a drift is believed; fewer swing this much by chance
+ENOUGH = 50  # decisions on each side before a drift is believed: fewer can swing that far by chance
 
 
 # Databricks units (DBU) per million tokens in and out, pay per token, from the provider's list on 2026-12-22:
-# https://www.databricks.com/product/pricing/foundation-model-serving. What a DBU costs depends on the contract.
+# https://www.databricks.com/product/pricing/foundation-model-serving. A DBU's price is in the contract.
 PRICES = {
     "databricks-qwen3-next-80b-a3b-instruct": [2.143, 17.143],
     "databricks-llama-4-maverick": [7.143, 21.429],
