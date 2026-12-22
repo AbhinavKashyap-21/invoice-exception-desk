@@ -79,6 +79,38 @@ async function crossOver(work) {
   await Promise.race([run.finished.catch(() => {}), wait(900)]);
 }
 
+// Dark is the desk with its lamp lit, light is daylight. The new light spreads from the lamp or button that was pulled.
+const root = document.documentElement;
+function nameSwitches() {
+  const dark = root.dataset.theme !== "light";
+  document.querySelectorAll("[data-switch]").forEach((b) => {
+    b.querySelector("span").textContent = dark ? "Light mode" : "Dark mode";
+  });
+}
+async function pull(button) {
+  const next = root.dataset.theme === "light" ? "dark" : "light";
+  const change = () => {
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch { /* it lasts until the page is closed */ }
+    nameSwitches();
+  };
+  move(button, [{ transform: "none" }, { transform: "translateY(12px)", offset: 0.4 }, { transform: "none" }], { time: TIME.slow, ease: EASE.bouncy });
+  root.classList.add("switched"); // the paper is already on the desk: its entrance does not run again
+  if (!document.startViewTransition || calm.matches) return change();
+  const at = button.getBoundingClientRect(), x = at.left + at.width / 2, y = at.top;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.classList.add("switching");
+  const run = document.startViewTransition(change);
+  run.ready.then(() => root.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+    { duration: TIME.slow * 1.5, easing: EASE.out, pseudoElement: "::view-transition-new(root)" },
+  )).catch(() => {});
+  await run.finished.catch(() => {});
+  root.classList.remove("switching");
+}
+document.querySelectorAll("[data-switch]").forEach((b) => b.addEventListener("click", () => pull(b)));
+nameSwitches();
+
 // The thread: a line from a reason or a field to the place on the invoice it is about.
 let tied = null;
 function tie(from) {
@@ -114,7 +146,15 @@ function follow() {
   thread.classList.toggle("on", shown);
 }
 document.addEventListener("scroll", follow, { capture: true, passive: true });
-addEventListener("resize", follow);
+addEventListener("resize", () => {
+  follow();
+  for (const id of ["states", "roles", "queue"]) {
+    const list = document.getElementById(id), old = list.querySelector(".marker");
+    old?.remove();
+    marks.delete(list); // it jumps to its new place, since nothing was chosen
+    if (old) mark(list, list.querySelector("[aria-current=true], [aria-pressed=true]"));
+  }
+});
 
 // The rubber stamp, on the part of the page that is in view.
 async function stamp(word, kind, small) {

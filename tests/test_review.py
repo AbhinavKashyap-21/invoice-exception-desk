@@ -143,7 +143,12 @@ def test_the_screen_is_served_with_strict_rules_and_page_images_need_a_token(tmp
     assert "font-src 'self'" in rules and "https://" not in home.text  # nothing is fetched from anyone else
     for asset in re.findall(r'"(/web/[^"]+)"', home.text):
         assert http.get(asset).status_code == 200
-    assert "prefers-reduced-motion" in http.get("/web/app.css").text
+    styles = http.get("/web/app.css").text
+    assert "prefers-reduced-motion" in styles and 'data-theme="dark"' in home.text
+    parts = styles.split("[data-theme=light] {")
+    dark, light = (set(re.findall(r"(--[a-z-]+): [^;]*(?:#|rgb)", part)) for part in parts[:2])
+    fixed = {"--paper-ink", "--paper-soft", "--pencil", "--stamp-good"}  # paper is paper in both
+    assert dark - light == fixed  # a colour set for one theme only is unreadable in the other
     folder = bench.desk.page_folder(bench.store.case(case_id))
     folder.mkdir()
     (folder / "0.jpg").write_bytes(b"\xff\xd8image")

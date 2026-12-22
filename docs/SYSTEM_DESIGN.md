@@ -344,12 +344,13 @@ screen meant for checking guesses. An OCR engine would solve this; it is not bui
 
 A value that cannot be found on the page gets no highlight, rather than a wrong one.
 
-**Look and movement.** The colours are those of a carbon-copy form: carbon ink with white, canary and pink sheets. A
-thread ties each reason to its place on the page, and a stamp marks each decision. Movement shows what changed and
-nothing else: only position and opacity move, all timings are named once at the top of `app.css`, and it stops for people
-who ask their system for less motion. After a decision the next case opens in under a second. There is no animation
-library. The typeface, Archivo, is served by the desk itself under the SIL Open Font License, so nothing is fetched
-from other sites. The timings follow the MIT-licensed [UI Motion Kit](https://github.com/Leo5661/ui-motion-kit).
+**Look and movement.** The screen is an accountant's desk under a green glass lamp. Dark, the default, is the evening
+with the lamp lit; light is the same desk by day, and the choice is kept in the browser. The invoice is white paper in
+both. A thread ties each reason to its place on the page, and a stamp marks each decision. Movement shows what changed,
+all timings are named once at the top of `app.css`, and it stops for people who ask their system for less motion. After a
+decision the next case opens in under a second. There is no animation library. The typeface, Geist, is served by the
+desk itself under the SIL Open Font License, so nothing is fetched from other sites. The timings follow the MIT-licensed
+[UI Motion Kit](https://github.com/Leo5661/ui-motion-kit).
 
 ## 9. Talking to the ERP safely
 
