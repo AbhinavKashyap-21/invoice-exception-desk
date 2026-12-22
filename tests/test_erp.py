@@ -102,3 +102,20 @@ def test_a_po_number_read_from_a_page_cannot_change_the_path():
     http = httpx.Client(transport=httpx.MockTransport(handler), base_url="http://erp")
     assert ErpClient(http).purchase_order("../invoices?vendor_id=V1") is None
     assert seen == ["/purchase-orders/invoicesvendoridV1"]
+
+
+def test_the_circuit_breaker_stops_calling_then_tries_again():
+    calls, now, status = [], [0.0], [503]
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(status[0], json=[])
+
+    http = httpx.Client(transport=httpx.MockTransport(handler), base_url="http://erp")
+    erp = ErpClient(http, attempts=2, sleep=lambda s: None, trip_after=2, clock=lambda: now[0])
+    for _ in range(5):
+        with pytest.raises(ErpError):
+            erp.posted_invoices("V1")
+    assert len(calls) == 4  # two requests of two attempts, then none
+    now[0], status[0] = 61.0, 200
+    assert erp.posted_invoices("V1") == [] and erp.posted_invoices("V1") == []

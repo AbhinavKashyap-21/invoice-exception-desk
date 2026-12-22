@@ -6,7 +6,7 @@ the reason. A language model reads the page; plain, tested code makes the decisi
 Start with the [system design](docs/SYSTEM_DESIGN.md). It covers the architecture, the rejected options, the phases and
 a glossary of the technical terms.
 
-**Status:** phases 1 and 2 of 6 are built. It reads, checks and decides from the command line. There is no database,
+**Status:** phases 1 to 3 of 6 are built: reading, rules, a crash-safe workflow and an HTTP API with roles. There is no
 review screen or deployment yet. All data is synthetic.
 
 ## Results, 2026-12-22
@@ -27,9 +27,16 @@ How far to trust this:
 
 - With 0 failures in 40, the true rate of wrong approvals could still be about 7%. A pilot needs many more cases.
 - The invoices are synthetic and regular. Real ones will score lower.
-- The rules were frozen before the held-out set was run, once. Dev results and the weaker first dev run are in
+- The rules were frozen before the held-out set was run, once. One rule was added since (a missing tax ID goes to a
+  person); dev and stress were scored again and did not change, held-out was not. Dev results and the weaker first dev run are in
   [evals/reports](evals/reports).
 - Times were measured with 12 invoices in progress at once, so they include waiting at the endpoint.
+
+## Safe to kill
+
+The worker was stopped at each of its 7 steps, and two workers were killed at random over 36 invoices while the mock ERP
+dropped replies. Nothing was lost and nothing was posted twice (`tests/test_crash.py`). The tests were checked too:
+with the idempotency key removed, the same run posts invoices twice and fails.
 
 ## Run it
 
@@ -38,8 +45,14 @@ How far to trust this:
     pytest -q                             # no model or network needed
     python -m desk.evals --split dev      # needs the Databricks CLI, logged in
 
-To use the mock ERP by itself, with 10% of each fault: set `ERP_FAULT_RATE=0.1`, then
-`uvicorn --factory desk.erp.server:from_env`.
+To run the desk, start each of these in its own terminal:
+
+    uvicorn --factory desk.erp.server:from_env --port 8100    # mock ERP; ERP_FAULT_RATE=0.1 makes it misbehave
+    uvicorn --factory desk.api:from_env --port 8000           # try it at http://127.0.0.1:8000/docs
+    python -m desk worker                                     # needs the Databricks CLI
+    python -m desk add-user cleo clerk                        # prints a token once
+
+Files go to `data/desk`, or to `DESK_HOME`. `ERP_URL` and `ERP_TOKEN` point it at another ERP.
 
 ## Where things are
 
@@ -49,5 +62,7 @@ To use the mock ERP by itself, with 10% of each fault: set `ERP_FAULT_RATE=0.1`,
 | `src/desk/assess.py` | Settles disputes with evidence |
 | `src/desk/matching.py`, `policy.py` | Finds the ERP records; the 17 rules |
 | `src/desk/erp` | Mock ERP with faults, and a client that never posts twice |
+| `src/desk/workflow` | Database, states, worker, outbox, roles, audit log |
+| `src/desk/api.py` | The HTTP API |
 | `src/desk/synth` | Invoice generator and labels |
 | `src/desk/evals` | Scoring and reports |

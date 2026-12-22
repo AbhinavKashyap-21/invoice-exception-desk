@@ -22,8 +22,15 @@ from desk.matching import Match
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
+REFUSED = {400, 404, 409, 422}  # the invoice itself is the problem; 401 and 403 are ours to fix
+
+
 class ErpError(Exception):
-    """The ERP refused the request, or stayed unavailable after every retry."""
+    """The ERP could not be used. The request may or may not have worked: repeat it, never drop it."""
+
+
+class ErpRefused(ErpError):
+    """The ERP answered and said no. Nothing was saved, and asking again will not help."""
 
 
 def posting_key(vendor_id: str, invoice_number: str) -> str:
@@ -37,10 +44,30 @@ class ErpClient:
         http: httpx.Client,
         attempts: int = 8,
         sleep: Callable[[float], None] = time.sleep,
+        trip_after: int = 3,
+        open_seconds: float = 60,
+        clock: Callable[[], float] = time.monotonic,
     ):
         self.http, self.attempts, self.sleep = http, attempts, sleep
+        self.trip_after, self.open_seconds, self.clock = trip_after, open_seconds, clock
+        self.failures, self.open_until = 0, 0.0
 
     def _send(self, method: str, path: str, **kwargs) -> httpx.Response:
+        """Retries, behind a circuit breaker: after `trip_after` requests in a row fail every retry, no
+        call is made for `open_seconds`. The next call after that is the test of whether the ERP is back."""
+        if self.clock() < self.open_until:
+            raise ErpError("the ERP is down; calls are paused")
+        try:
+            response = self._retry(method, path, **kwargs)
+        except ErpError:
+            self.failures += 1
+            if self.failures >= self.trip_after:
+                self.open_until = self.clock() + self.open_seconds
+            raise
+        self.failures = 0
+        return response
+
+    def _retry(self, method: str, path: str, **kwargs) -> httpx.Response:
         problem = ""
         for attempt in range(self.attempts):
             wait = random.uniform(0, min(20, 0.5 * 2**attempt))  # full jitter
@@ -62,6 +89,8 @@ class ErpClient:
         response = self._send("GET", path, params=params)
         if response.status_code == 404:
             return None
+        if response.status_code in REFUSED:
+            raise ErpRefused(f"GET {path}: HTTP {response.status_code}")
         if response.is_error:
             raise ErpError(f"GET {path}: HTTP {response.status_code}")
         return response.json()
@@ -93,18 +122,27 @@ class ErpClient:
 
     def post_invoice(self, invoice: Invoice, match: Match) -> str:
         """Posts an approved invoice and returns the ERP's document number."""
-        if not (match.vendor and match.order and invoice.invoice_number and invoice.invoice_date):
-            raise ValueError("only a matched invoice can be posted")
-        body = {
-            "vendor_id": match.vendor.id,
-            "invoice_number": invoice.invoice_number,
-            "invoice_date": invoice.invoice_date.isoformat(),
-            "total": str(invoice.total),
-            "po_number": match.order.number,
-            "lines": [{"line_no": o.line_no, "quantity": str(x.quantity)} for x, o in match.pairs if o],
-        }
-        key = posting_key(match.vendor.id, invoice.invoice_number)
+        return self.send_posting(*posting(invoice, match))
+
+    def send_posting(self, key: str, body: dict) -> str:
         response = self._send("POST", "/invoices", json=body, headers={"Idempotency-Key": key})
+        if response.status_code in REFUSED:
+            raise ErpRefused(f"posting refused: HTTP {response.status_code} {response.text[:200]}")
         if response.is_error:
-            raise ErpError(f"posting refused: HTTP {response.status_code} {response.text[:200]}")
+            raise ErpError(f"posting failed: HTTP {response.status_code}")
         return response.json()["id"]
+
+
+def posting(invoice: Invoice, match: Match) -> tuple[str, dict]:
+    """The idempotency key and body. Saved before sending, so a retry sends exactly the same."""
+    if not (match.vendor and match.order and invoice.invoice_number and invoice.invoice_date):
+        raise ValueError("only a matched invoice can be posted")
+    body = {
+        "vendor_id": match.vendor.id,
+        "invoice_number": invoice.invoice_number,
+        "invoice_date": invoice.invoice_date.isoformat(),
+        "total": str(invoice.total),
+        "po_number": match.order.number,
+        "lines": [{"line_no": o.line_no, "quantity": str(x.quantity)} for x, o in match.pairs if o],
+    }
+    return posting_key(match.vendor.id, invoice.invoice_number), body

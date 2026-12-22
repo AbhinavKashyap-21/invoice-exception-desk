@@ -104,3 +104,16 @@ def test_parsing_refuses_to_guess():
     assert parse.number("12,34") is None
     assert parse.day("03/11/2026") == date(2026, 3, 11)
     assert parse.day("soon") is None
+
+
+def test_a_vendor_found_by_name_alone_goes_to_a_person():
+    invoice, _ = clean()
+    invoice.vendor_tax_id = None
+    erp = ErpClient(TestClient(create_app(merge_erp([build_split("dev")[0]]))))
+    match = find_match(invoice, erp)
+    assert match.vendor and decide(invoice, match).codes == {"MISSING_FIELD"}
+
+
+def test_a_saved_invoice_reads_back_the_same():
+    invoice, _ = clean()
+    assert parse.invoice(parse.dump(invoice)) == invoice

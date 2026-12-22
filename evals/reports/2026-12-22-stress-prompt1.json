@@ -1,5 +1,5 @@
 {
- "policy": "2026-12-22.1",
+ "policy": "2026-12-22.2",
  "summary": {
   "invoices": 50,
   "problem_invoices": 40,
@@ -189,6 +189,7 @@
     "ARITHMETIC_ERROR",
     "BANK_CHANGED",
     "LOW_CONFIDENCE",
+    "MISSING_FIELD",
     "PO_NOT_FOUND"
    ],
    "field_errors": [

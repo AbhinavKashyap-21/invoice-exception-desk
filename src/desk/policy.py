@@ -29,7 +29,7 @@ SEVERITY = {
 
 @dataclass(frozen=True)
 class Policy:
-    version: str = "2026-12-22.1"
+    version: str = "2026-12-22.2"
     price_tolerance: Decimal = Decimal("0.02")
     rounding: Decimal = Decimal("0.02")
     auto_limit: Decimal = Decimal("10000")
@@ -56,6 +56,8 @@ def _document(invoice: Invoice, policy: Policy, flag) -> None:
     for name in ("invoice_number", "invoice_date", "currency", "total", "lines"):
         if not getattr(invoice, name) and getattr(invoice, name) != 0:
             flag("MISSING_FIELD", f"The invoice shows no {name.replace('_', ' ')}.")
+    if not invoice.vendor_tax_id:  # the vendor may still be found by name, but a name alone is not enough
+        flag("MISSING_FIELD", "The invoice shows no vendor tax ID.")
     if invoice.doubts:
         flag("LOW_CONFIDENCE", f"Check these against the page: {', '.join(invoice.doubts)}.")
 

@@ -5,7 +5,7 @@ same commit. Terms in *italics* on first use are explained in the [glossary](#17
 
 | | |
 |---|---|
-| Status | Phases 1 and 2 are built; results are in the [README](../README.md). Phases 3 to 6 are specified to the level needed to start them. |
+| Status | Phases 1 to 3 are built; results are in the [README](../README.md). Phases 4 to 6 are specified to the level needed to start them. |
 | Data | All vendors, orders and invoices are synthetic. No real company's data is used. |
 | Last changed | 2026-12-22 |
 
@@ -117,8 +117,9 @@ component that has no power to approve.
 | `extract` | Routing, readers, grounding, agreement | 2 |
 | `assess` | Settles disputes with evidence, then asks the policy | 2 |
 | `evals` | Scores extraction and decisions against labels | 2 |
-| `workflow` | States, queue, outbox, audit log | 3 |
-| `api`, `ui` | Roles and the review desk | 3, 4 |
+| `workflow` | States, queue, outbox, worker, roles, audit log | 3 |
+| `api` | The desk over HTTP | 3 |
+| `ui` | The review desk | 4 |
 
 ## 4. Reading a document
 
@@ -161,8 +162,9 @@ reader's value:
 Settled disputes are kept for the audit log. If injected text fooled the first reader completely, the invoice would
 still have to agree with the order, the receipts and the bank account on record.
 
-**Known gap.** Two readers that both miss a field count as agreeing. It happened once on held-out: neither found a tax
-ID labelled "Registration", so the vendor was matched by name. Phase 3 should send name-only matches to a person.
+**Both readers can miss the same field**, and that counts as agreeing. It happened once on held-out: neither found a tax
+ID labelled "Registration", so the vendor was matched by name. Since policy version `2026-12-22.2` a missing tax ID
+always goes to a person.
 
 Agreement was chosen after a test on 2026-12-22: on one slightly rotated page, Gemma 3 12B returned tax ID `47-10442`
 where the page said `47-2819034`, mixing in the PO number. Llama 4 Maverick read it correctly. Two models can still
@@ -195,7 +197,7 @@ Every rule runs every time, so the clerk sees all problems at once, not one per 
 
 | Code | Raised when | Severity |
 |---|---|---|
-| `MISSING_FIELD` | Invoice number, date, currency, total or lines absent | medium |
+| `MISSING_FIELD` | Invoice number, date, vendor tax ID, currency, total or lines absent | medium |
 | `LOW_CONFIDENCE` | A critical field is unsupported or disputed | medium |
 | `ARITHMETIC_ERROR` | Sums differ by more than 0.02 | medium |
 | `VENDOR_NOT_FOUND` | No vendor by tax ID or name | high |
@@ -220,25 +222,28 @@ declines to approve. Thresholds live in one `Policy` object with a version that 
 
 ```mermaid
 erDiagram
-    DOCUMENT ||--o{ EXTRACTION : "read by"
-    DOCUMENT ||--|| CASE : opens
-    CASE ||--o{ DECISION : has
-    DECISION ||--o{ EXCEPTION : lists
-    CASE ||--o| OUTBOX : "may queue"
-    CASE ||--o{ AUDIT_EVENT : records
+    CASES ||--o{ EXTRACTIONS : "read by"
+    CASES ||--o{ DECISIONS : has
+    DECISIONS ||--o{ FINDINGS : lists
+    CASES ||--o{ CORRECTIONS : "typed over in"
+    CASES ||--o{ OUTBOX : queues
+    CASES ||--o{ AUDIT_EVENTS : records
 ```
 
 | Table | Key columns |
 |---|---|
-| `document` | `sha256` (unique), file path, received at, pages |
-| `extraction` | document, reader, model, prompt version, JSON result, tokens, latency |
-| `case` | document, state, assigned to, version (for *optimistic locking*) |
-| `decision` | case, outcome, policy version, made by (rules or a user), reason |
-| `exception` | decision, code, severity, message, evidence |
-| `outbox` | case, idempotency key (unique), payload, attempts, next attempt, status |
-| `audit_event` | case, actor, action, before, after, previous hash, hash |
+| `cases` | `sha256` of the file (unique), state, version (for *optimistic locking*), current invoice, doubts, *lease* |
+| `extractions` | case, model, prompt version, the model's answer as given, tokens, seconds |
+| `decisions` | case, outcome, policy version, made by (rules or a person), reason, settled disputes |
+| `findings` | decision, code, severity, message |
+| `corrections` | case, person, field. Used for separation of duties. |
+| `outbox` | case, idempotency key (unique unless refused), exact request body, attempts, status |
+| `users` | name, role, hash of the token |
+| `audit_events` | case, actor, action, detail, previous hash, hash |
 
-SQLite in development, PostgreSQL if it is hosted for several users. Reviewed again in Phase 3.
+**SQLite, reviewed in Phase 3 and kept.** The size estimate is about one invoice a minute, and one file is simple to run
+and back up. It allows one writer at a time and works on one machine. Move to PostgreSQL when the desk needs more than
+one server; the SQL is in `store.py`, `service.py` and `worker.py`.
 
 ## 8. Workflow
 
@@ -249,9 +254,11 @@ stateDiagram-v2
     received --> failed: unreadable
     extracted --> approved: no exceptions
     extracted --> in_review: any exception
+    in_review --> in_review: corrected, rules run again
     in_review --> approved: person approves
     in_review --> rejected: person rejects
     approved --> posted: ERP confirms
+    approved --> in_review: ERP refuses it
     approved --> post_failed: retries exhausted
     post_failed --> approved: operator retries
     failed --> in_review: typed in by hand
@@ -259,16 +266,39 @@ stateDiagram-v2
     rejected --> [*]
 ```
 
-Only the listed moves are allowed. After a crash, a case resumes from its last saved state.
+Only the listed moves are allowed. Each step does its slow work first, then saves the result, the new state and the
+audit event in one transaction. A worker holds a ten-minute lease on what it is doing. If it dies, the lease runs out
+and any worker repeats that step from the last save.
+
+### Two races
+
+| Race | Answer |
+|---|---|
+| The same invoice arrives in two files, and both are decided before either is posted | Approved but unposted invoices count as posted when looking for duplicates |
+| Two invoices each fit the goods received, but not together | Their quantities count as billed. If another invoice was approved while this one was being checked, the check is repeated before saving. |
+
+### What people may do
+
+| | Clerk | Manager | Auditor | Admin |
+|---|---|---|---|---|
+| Send, correct, reject | yes | yes | | |
+| Approve | yes, except below | yes | | |
+| Approve `BANK_CHANGED`, `DUPLICATE_INVOICE`, `OVER_LIMIT`, `VENDOR_BLOCKED` | | yes | | |
+| Retry a failed posting | | yes | | yes |
+| Read the audit log | | | yes | |
+
+- Whoever corrected the vendor, bank account, currency, an amount or a line cannot approve that case.
+- The rules run again at the moment of approval. A new problem stops it and is shown first.
+- Nobody can approve an invoice number that is already posted, or a case with no single vendor or no order.
 
 ## 9. Talking to the ERP safely
 
 | Failure | Response |
 |---|---|
 | Rate limit (429), server error (5xx), dropped connection | Retry with *exponential backoff and jitter*; obey `Retry-After` |
-| Bad request (4xx) | Do not retry. It will fail the same way. |
+| The ERP refuses the invoice (400, 404, 409, 422) | Do not retry. Nothing was saved, so the case goes back to a person. |
 | Timeout **after** the ERP saved the invoice | Retry with the same *idempotency key*; the ERP returns the first result |
-| ERP down for a long time | A *circuit breaker* stops calls; the case waits in the outbox (Phase 3) |
+| ERP down for a long time | A *circuit breaker* stops calls; cases wait in the queue and the outbox |
 
 The third row is the dangerous one: the client sees a failure though the invoice was posted. Without a key, a retry pays
 twice. The key is derived from vendor and normalised invoice number, so it is the same after a restart.
@@ -284,7 +314,7 @@ a crash between them cannot lose a posting.
 | Changed bank details (*business email compromise*) | `BANK_CHANGED`, compared with the vendor record; needs a manager |
 | One person creates and approves | *Separation of duties*: whoever corrected a bank or amount field cannot approve it |
 | Too much access | *RBAC*: clerk, manager, auditor, admin. ERP key can read and post invoices, not edit vendors. |
-| Edited history | Audit log is append-only and *hash-chained*, so a change is detectable |
+| Edited history | Audit log is append-only and *hash-chained*, so a change is detectable. Events cut off the end show only against a copy of the newest hash kept elsewhere; storing that copy is not built. |
 | Hostile PDF | Size and page limits; opened in the worker, never run |
 | Secrets | Environment only, never in Git or logs. Bank accounts are masked in logs. |
 
@@ -404,6 +434,8 @@ Phase 6 publishes something, so it needs the owner's go-ahead.
 | Exponential backoff and jitter | Waiting longer after each failure, plus a random bit so clients do not retry together |
 | Circuit breaker | Stop calling a failing service for a while |
 | Outbox pattern | Save the change and the message to send in one transaction, then send |
+| Lease | A claim on a piece of work that expires, so another worker can take over |
+| Race condition | A result that depends on which of two things happens first |
 | Optimistic locking | Detect that someone else changed a record since you read it |
 | State machine | A fixed list of states and allowed moves |
 | RBAC | Access by role |

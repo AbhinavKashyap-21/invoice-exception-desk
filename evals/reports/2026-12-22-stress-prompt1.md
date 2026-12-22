@@ -24,7 +24,7 @@ Synthetic invoices. See the limits in section 11 of the design document.
 | stress-000 | clean | scan, classic | approve | LINE_NOT_ON_PO, LOW_CONFIDENCE | line 2 quantity |
 | stress-001 | clean | scan, ledger | approve | ARITHMETIC_ERROR, LOW_CONFIDENCE, PO_NOT_FOUND, VENDOR_NOT_FOUND | invoice number, vendor tax id, invoice date, po number |
 | stress-002 | price_within_tolerance | scan, modern | approve | ARITHMETIC_ERROR, LOW_CONFIDENCE, PRICE_VARIANCE, VENDOR_NOT_FOUND | invoice number, vendor tax id, invoice date, bank account |
-| stress-003 | price_within_tolerance | scan, unseen | approve | ARITHMETIC_ERROR, BANK_CHANGED, LOW_CONFIDENCE, PO_NOT_FOUND | invoice number, invoice date, po number, currency |
+| stress-003 | price_within_tolerance | scan, unseen | approve | ARITHMETIC_ERROR, BANK_CHANGED, LOW_CONFIDENCE, MISSING_FIELD, PO_NOT_FOUND | invoice number, invoice date, po number, currency |
 | stress-004 | part_delivery | scan, classic | approve | BANK_CHANGED, LOW_CONFIDENCE | invoice date, bank account |
 | stress-005 | part_delivery | scan, ledger | approve | ARITHMETIC_ERROR, LOW_CONFIDENCE, PO_NOT_FOUND, VENDOR_NOT_FOUND | invoice number, vendor tax id, invoice date, po number |
 | stress-006 | name_variant | scan, modern | approve | ARITHMETIC_ERROR, LOW_CONFIDENCE, MISSING_FIELD, VENDOR_NOT_FOUND | invoice number, vendor tax id, invoice date, po number |

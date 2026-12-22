@@ -1,6 +1,7 @@
 """Turns printed strings into typed values. One place, so a reading choice is never hidden in a model."""
 
 import re
+from dataclasses import asdict
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
@@ -63,3 +64,20 @@ def invoice(raw: dict) -> Invoice:
         total=number(raw.get("total")),
         lines=lines,
     )
+
+
+def dump(value: Invoice) -> dict:
+    """The invoice as JSON-ready strings. `invoice` reads it back unchanged, apart from the doubts."""
+
+    def plain(v):
+        if isinstance(v, list):
+            return [plain(x) for x in v]
+        if isinstance(v, dict):
+            return {k: plain(x) for k, x in v.items()}
+        if isinstance(v, Decimal):
+            return format(v, "f")
+        return v.isoformat() if isinstance(v, date) else v
+
+    data = plain(asdict(value))
+    del data["doubts"]
+    return data

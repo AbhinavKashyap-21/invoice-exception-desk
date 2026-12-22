@@ -2,7 +2,7 @@
 name = "invoice-exception-desk"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["fastapi>=0.115", "httpx>=0.28", "numpy>=1.26", "pillow>=11", "pymupdf>=1.25"]
+dependencies = ["fastapi>=0.115", "httpx>=0.28", "uvicorn>=0.30", "numpy>=1.26", "pillow>=11", "pymupdf>=1.25"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff==0.12.0"]
@@ -15,7 +15,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
 testpaths = ["tests"]
 
 [tool.ruff]
