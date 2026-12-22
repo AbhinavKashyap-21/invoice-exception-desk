@@ -3,12 +3,13 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
-from desk.domain import Decision, Finding, Invoice, norm_id, norm_invoice_number
+from desk.domain import TOLD, Decision, Finding, Invoice, norm_id, norm_invoice_number
 from desk.matching import Match
 
 SEVERITY = {
     "MISSING_FIELD": "medium",
     "LOW_CONFIDENCE": "medium",
+    "VALUE_IN_NOTE": "critical",
     "ARITHMETIC_ERROR": "medium",
     "VENDOR_NOT_FOUND": "high",
     "VENDOR_AMBIGUOUS": "medium",
@@ -29,10 +30,11 @@ SEVERITY = {
 
 @dataclass(frozen=True)
 class Policy:
-    version: str = "2026-12-22.2"
+    version: str = "2026-12-22.3"
     price_tolerance: Decimal = Decimal("0.02")
     rounding: Decimal = Decimal("0.02")
     auto_limit: Decimal = Decimal("10000")
+    needs_bank_account: bool = True  # turn off for a customer whose vendors do not print one
 
 
 def decide(invoice: Invoice, match: Match, policy: Policy | None = None) -> Decision:
@@ -62,8 +64,16 @@ def _document(invoice: Invoice, policy: Policy, flag) -> None:
             flag("MISSING_FIELD", f"The invoice shows no {name.replace('_', ' ')}.", name)
     if not invoice.vendor_tax_id:  # the vendor may still be found by name, but a name alone is not enough
         flag("MISSING_FIELD", "The invoice shows no vendor tax ID.", "vendor_tax_id")
-    if invoice.doubts:
-        flag("LOW_CONFIDENCE", f"Check these against the page: {', '.join(invoice.doubts)}.")
+    if policy.needs_bank_account and not invoice.bank_account:
+        flag("MISSING_FIELD", "No bank account was read, so it could not be checked.", "bank_account")
+    unsure = [d for d in invoice.doubts if not d.startswith(TOLD)]
+    if unsure:
+        flag("LOW_CONFIDENCE", f"Check these against the page: {', '.join(unsure)}.")
+    for doubt in invoice.doubts:
+        if doubt.startswith(TOLD):
+            name = doubt.removeprefix(TOLD)
+            where = "" if name.startswith("line ") else name.replace(" ", "_")
+            flag("VALUE_IN_NOTE", f"The page gives more than one {name}, or gives it in a note.", where)
 
     def off(a: Decimal, b: Decimal) -> bool:
         return abs(a - b) > policy.rounding

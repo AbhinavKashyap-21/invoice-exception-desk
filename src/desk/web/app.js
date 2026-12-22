@@ -2,7 +2,7 @@
 // The review screen. Text from invoices is only ever set as text, never as HTML.
 
 const TITLES = {
-  MISSING_FIELD: "Something is missing", LOW_CONFIDENCE: "The readers were not sure",
+  MISSING_FIELD: "Something is missing", LOW_CONFIDENCE: "The readers were not sure", VALUE_IN_NOTE: "A note changes a value",
   ARITHMETIC_ERROR: "The sums are wrong", VENDOR_NOT_FOUND: "Unknown vendor",
   VENDOR_AMBIGUOUS: "Vendor has two records", VENDOR_BLOCKED: "Vendor is blocked",
   BANK_CHANGED: "Bank account changed", DUPLICATE_INVOICE: "Already posted", PO_MISSING: "No purchase order",
@@ -225,7 +225,7 @@ function drawReasons() {
   return box.childElementCount ? el("div", {}, el("h3", {}, open.state === "failed" ? "What happened" : "Why it is here"), box) : null;
 }
 
-const doubtful = (name) => open.doubts.includes(name.replaceAll("_", " "));
+const doubtful = (name) => ["", "told: "].some((p) => open.doubts.includes(p + name.replaceAll("_", " ")));
 const flagged = (where) => findings(open).some((f) => f.where === where && f.code !== "LOW_CONFIDENCE");
 
 function box(where, value, label, onchange) {

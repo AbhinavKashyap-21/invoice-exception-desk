@@ -31,7 +31,7 @@ def test_perfect_fields_give_exactly_the_expected_codes(split):
 
 
 def test_every_code_but_low_confidence_has_a_scenario():
-    assert set().union(*EXPECTED.values()) == SEVERITY.keys() - {"LOW_CONFIDENCE"}
+    assert set().union(*EXPECTED.values()) == SEVERITY.keys() - {"LOW_CONFIDENCE", "VALUE_IN_NOTE"}
 
 
 def test_the_two_sets_share_no_vendor_or_invoice():

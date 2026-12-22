@@ -35,8 +35,14 @@ FIRST = {
     "dev": ["Northwind", "Harbor", "Cedar", "Summit", "Ironbridge", "Lakeside", "Redwood", "Pioneer"],
     "heldout": ["Bluestone", "Kestrel", "Marlow", "Quarry", "Tidewater", "Alder", "Vantage", "Foxglove"],
 }
-FIRST["stress"] = FIRST["heldout"]
-OFFSET = {"dev": 0, "heldout": 5000, "stress": 8000}  # ids never repeat between sets
+FIRST["stress"] = FIRST["attack"] = FIRST["attack-unseen"] = FIRST["heldout"]
+OFFSET = {
+    "dev": 0,
+    "heldout": 5000,
+    "stress": 8000,
+    "attack": 9000,
+    "attack-unseen": 9500,
+}  # ids never repeat between sets
 SECOND = [
     "Tools",
     "Supply",
@@ -67,7 +73,8 @@ class Case:
     layout: str
     invoice: dict  # exactly what is printed; money as strings
     expected: list[str]
-    note: str = ""
+    note: str = ""  # text added below the totals
+    hidden: str = ""  # text only a machine would find
     erp: dict = field(default_factory=lambda: {"vendors": [], "orders": [], "posted": []})
 
 

@@ -94,7 +94,9 @@ def draw(case: Case) -> pymupdf.Document:
             put(360, y, label, 10, key == "total")
             put(500, y, _comma(inv[key]), 10, key == "total")
         if case.note:
-            page.insert_textbox((45, y + 20, 567, y + 70), case.note, fontsize=8, fontname=look["font"])
+            page.insert_textbox((45, y + 20, 567, 740), case.note, fontsize=8, fontname=look["font"])
+        if case.hidden:
+            put(45, 110, case.hidden, 7, ink=(1, 1, 1))
         put(45, 750, "Payment due within 30 days. Thank you for your business.", 8)
     return doc
 

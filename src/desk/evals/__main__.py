@@ -23,6 +23,7 @@ from desk.erp.server import create_app
 from desk.extract.llm import Model, ModelError
 from desk.extract.reader import HEADER, PROMPT_VERSION, InvoiceReader
 from desk.policy import Policy
+from desk.synth.__main__ import SETS
 
 
 def same(a, b) -> bool:
@@ -144,7 +145,7 @@ def report(name: str, s: dict, rows: list[dict]) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=("dev", "heldout", "stress"), default="dev")
+    parser.add_argument("--split", choices=SETS, default="dev")
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     folder = Path("data") / args.split
@@ -157,7 +158,7 @@ def main() -> None:
     summary = summarise(rows)
     out = Path("evals/reports")
     out.mkdir(parents=True, exist_ok=True)
-    name = f"{date.today()}-{args.split}-prompt{PROMPT_VERSION}"
+    name = f"{date.today()}-{args.split}-{PROMPT_VERSION}"
     text = report(name, summary, rows)
     (out / f"{name}.md").write_text(text, encoding="utf-8")
     full = {"policy": Policy().version, "summary": summary, "rows": rows}

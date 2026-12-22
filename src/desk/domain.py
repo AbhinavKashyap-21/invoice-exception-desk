@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 
+TOLD = "told: "  # starts a doubt about a value that a note on the invoice gives, or that has a rival
+
 
 @dataclass
 class Line:

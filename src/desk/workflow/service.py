@@ -11,7 +11,7 @@ from pathlib import Path
 
 from desk import parse
 from desk.assess import Assessment, assess
-from desk.domain import PostedInvoice, norm_id, norm_invoice_number
+from desk.domain import TOLD, PostedInvoice, norm_id, norm_invoice_number
 from desk.erp.client import ErpClient, ErpError, posting
 from desk.extract.pages import places, sheets
 from desk.extract.reader import HEADER, Reading
@@ -19,7 +19,7 @@ from desk.matching import Erp
 from desk.policy import Policy
 from desk.workflow.store import Conflict, Store
 
-NEEDS_MANAGER = {"BANK_CHANGED", "DUPLICATE_INVOICE", "OVER_LIMIT", "VENDOR_BLOCKED"}
+NEEDS_MANAGER = {"BANK_CHANGED", "DUPLICATE_INVOICE", "OVER_LIMIT", "VALUE_IN_NOTE", "VENDOR_BLOCKED"}
 # Whoever corrected one of these cannot approve the same case.
 SENSITIVE = {"vendor_name", "vendor_tax_id", "bank_account", "currency", "subtotal", "tax", "total", "lines"}
 FIELDS = (*HEADER, "lines")
@@ -317,6 +317,7 @@ def blockers(seen: Assessment) -> list[str]:
 
 
 def _covers(changes: dict, doubt: str) -> bool:
+    doubt = doubt.removeprefix(TOLD)
     if doubt.startswith("line ") or doubt == "number of lines":
         return "lines" in changes
     return doubt.replace(" ", "_") in changes

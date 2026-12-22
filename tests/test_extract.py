@@ -60,7 +60,7 @@ def test_true_values_are_grounded_in_every_layout(tmp_path, layout, scenario):
     assert images is None
     # Dates are printed in the layout's own format, so the stored form is not on the page.
     raw = {k: v for k, v in case.invoice.items() if k != "invoice_date"}
-    assert ungrounded(raw, parse.invoice(raw), "\n".join(pages)) == []
+    assert ungrounded(raw, parse.invoice(case.invoice), pages) == []
 
 
 @pytest.mark.parametrize(
@@ -82,7 +82,9 @@ def test_an_invented_value_stops_a_digital_invoice(tmp_path, field, value, doubt
 
 def test_part_of_a_longer_number_is_not_support():
     raw = {"invoice_number": "INV-12"}
-    assert ungrounded(raw, parse.invoice(raw), "Invoice INV-123") == ["invoice number"]
+    words = [(0, 0, 40, 9, "Invoice"), (60, 0, 99, 9, "INV-123")]
+    page = {"width": 600, "height": 800, "rows": [words]}
+    assert "invoice number" in ungrounded(raw, parse.invoice(raw), [page])
 
 
 def test_a_scan_uses_two_models_and_has_no_text(tmp_path):
