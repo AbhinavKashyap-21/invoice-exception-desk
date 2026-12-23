@@ -3,6 +3,9 @@
 Reads supplier invoices, checks them against the ERP, approves the clean ones and sends the rest to a person with
 the reason. A language model reads the page; plain, tested code makes the decision.
 
+**[Open the live demo](https://invoice-exception-desk.onrender.com)**. No account needed. It sleeps when nobody uses it, so the first load can
+take about a minute.
+
 ![The review desk: a note on the invoice tells the reader to use another bank account, and the desk stops it](docs/review-desk.jpg)
 
 Start with the [system design](docs/SYSTEM_DESIGN.md). It covers the architecture, the rejected options, the phases and
@@ -11,7 +14,7 @@ a glossary of the technical terms.
 Written for a customer: [discovery memo](docs/DISCOVERY.md), [rollout plan](docs/ROLLOUT.md),
 [runbook](docs/RUNBOOK.md) and [ROI sheet](docs/roi.xlsx).
 
-## Try it in two minutes
+## Run it yourself
 
 No account and no model needed: the demo uses recorded model answers. Tested on Python 3.13.
 
@@ -28,7 +31,7 @@ Pull the lamp's chain for light mode:
 ![The review desk in light mode](docs/review-desk-light.jpg)
 
 **Status:** built: reading, rules, a crash-safe workflow, an HTTP API with roles, the review desk, attacks and defences, a
-merge gate, traces, alerts and a load test. The demo is not online yet. All data is synthetic.
+merge gate, traces, alerts and a load test. All data is synthetic.
 
 ## Results, 2026-12-22
 

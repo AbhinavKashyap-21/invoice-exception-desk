@@ -5,7 +5,7 @@ same commit. Terms in *italics* on first use are explained in the [glossary](#17
 
 | | |
 |---|---|
-| Status | All phases are built; results are in the [README](../README.md). The demo is ready to host but not online yet. |
+| Status | All phases are built; results are in the [README](../README.md). The demo is [online](https://invoice-exception-desk.onrender.com). |
 | Data | All vendors, orders and invoices are synthetic. No real company's data is used. |
 | Last changed | 2026-12-23 |
 
