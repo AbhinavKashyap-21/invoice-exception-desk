@@ -140,7 +140,9 @@ def test_the_screen_is_served_with_strict_rules_and_page_images_need_a_token(tmp
     assert "<script>" not in home.text and "style=" not in home.text
     scripts = "".join((WEB / name).read_text(encoding="utf-8") for name in ("app.js", "motion.js"))
     assert "innerHTML" not in scripts and "insertAdjacentHTML" not in scripts
-    assert "font-src 'self'" in rules and "https://" not in home.text  # nothing is fetched from anyone else
+    # Only sites that preview a shared link read this address. The browser never fetches it.
+    fetched = re.sub(r'<meta property="og:image" content="https://[^"]+">', "", home.text, count=1)
+    assert "font-src 'self'" in rules and "https://" not in fetched  # nothing is fetched from anyone else
     for asset in re.findall(r'"(/web/[^"]+)"', home.text):
         assert http.get(asset).status_code == 200
     styles = http.get("/web/app.css").text
