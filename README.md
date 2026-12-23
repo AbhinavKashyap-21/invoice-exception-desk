@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://invoice-exception-desk.onrender.com"><b>Open the live demo</b></a> (no account) &nbsp;·&nbsp;
+  <a href="https://abhinav-portfolio-henna.vercel.app/crafts/invoice-desk.mp4">22-second video</a> &nbsp;·&nbsp;
   <a href="#results">Results</a> &nbsp;·&nbsp;
   <a href="docs/SYSTEM_DESIGN.md">System design</a> &nbsp;·&nbsp;
   <a href="#run-it">Run it</a> &nbsp;·&nbsp;
