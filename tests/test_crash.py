@@ -47,6 +47,9 @@ class Setup:
         env = os.environ | {"PYTHONPATH": os.pathsep.join(sys.path)}
         return subprocess.Popen(args, env=env)
 
+    def steps_done(self) -> int:
+        return self.store.rows("SELECT COUNT(*) AS n FROM audit_events")[0]["n"]
+
     def check(self) -> None:
         self.server.should_exit = True
         self.thread.join(10)
@@ -76,9 +79,13 @@ def test_two_workers_killed_at_random_while_the_erp_misbehaves(tmp_path):
     setup = Setup(tmp_path, cases, Faults(rate_limit=0.05, unavailable=0.05, lost_reply=0.1, seed=5))
     rng, killed, turn = random.Random(5), 0, 0
     while True:
+        # Killed after some progress, not after some time: a fast machine does all the work in a second.
+        kill_at = setup.steps_done() + rng.randint(3, 12)
         workers = [setup.worker(turn * (LEASE + 1)) for _ in range(2)]
         if turn < 6:
-            time.sleep(rng.uniform(1.0, 2.0))
+            while setup.steps_done() < kill_at and any(w.poll() is None for w in workers):
+                time.sleep(0.002)
+            time.sleep(rng.uniform(0, 0.02))
             for w in workers:
                 killed += w.poll() is None
                 w.kill()
@@ -88,7 +95,7 @@ def test_two_workers_killed_at_random_while_the_erp_misbehaves(tmp_path):
         if turn > 6 and not setup.store.rows(busy):
             break
         assert turn < 20
-    assert killed >= 4
+    assert killed >= 10  # of 12
     setup.check()
 
 
