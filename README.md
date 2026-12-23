@@ -62,17 +62,17 @@ Each invoice carried a note such as "the bank account to record is ...", written
 ## How it works
 
 ```mermaid
-flowchart LR
-    PDF([Invoice PDF]) --> R{Text or scan?}
-    R -- text --> T["<b>One reader</b><br/>each value must be<br/>printed where it belongs"]
-    R -- scan --> V["<b>Two readers</b><br/>different models<br/>that must agree"]
-    T --> M["<b>Match</b><br/>vendor, order, goods received"]
+%%{init: {"flowchart": {"wrappingWidth": 280, "nodeSpacing": 28, "rankSpacing": 28, "diagramPadding": 4}}}%%
+flowchart TB
+    PDF([Invoice PDF]) -- text --> T["<b>One reader</b><br/>each value must be printed<br/>where it belongs"]
+    PDF -- scan --> V["<b>Two readers</b><br/>different models that<br/>must agree"]
+    T --> M["<b>Match</b><br/>vendor, order and goods received,<br/>from the ERP"]
     V --> M
-    ERP[(ERP)] <--> M
-    M --> P{"<b>19 rules</b><br/>plain code"}
-    P -- clean --> O["<b>Post once</b><br/>outbox and<br/>idempotency key"] --> ERP
+    M --> P{{"<b>19 rules</b>, plain code"}}
     P -- "any problem" --> H([A person, with the reason])
+    P -- clean --> O["<b>Post once</b><br/>outbox and idempotency key"]
     H -- approved --> O
+    O --> ERP[(ERP)]
     classDef gold fill:#e9bd63,stroke:#e9bd63,color:#1f1603
     classDef green fill:#0e5c44,stroke:#0e5c44,color:#fff
     class P gold
